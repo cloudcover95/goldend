@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+protocol = "goldend-osai-omega/1"
+repo = "goldend"
+role = "protocol_core"
+runtime = "os"
+bind = "127.0.0.1"
+rate = 0.05
+mint = false
+socket = false
+fetch = false
+model_pull = false
+ue5_launch = false
+ml_kem = false
