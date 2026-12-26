@@ -363,7 +363,7 @@ def batch_ternary_gemv(
 DOMAIN_SEEDS: Dict[str, str] = {
     "protocol_bus": "goldend protocol gaia receipt flagstaff close sha256 bus ring sqlite",
     "forward_infer": "bitnet b158 tq2 gguf rope rmsnorm swiglu ste forward token decode",
-    "land_domain": "land rover terrain cad dfm hephaestus thermal bms kinship 16c1r",
+    "land_domain": "land touring terrain cad dfm hephaestus thermal bms kinship 16c1r",
     "sea_domain": "sea craft buoyancy drag current poseidon stellation liquidity koopman",
     "equal_swarm": "agent swarm router consensus ham_pq handoff temporal activepieces mcp",
 }

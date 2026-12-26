@@ -493,7 +493,7 @@ def run_forward_inference_pipeline(
     corpus = [
         "goldend agent swarm agi local first forward trit protocol 127.0.0.1 rate 0.05",
         "winsor p95 junior_absmean i2s pack flagstaff 6-vote receipt close sha256",
-        "land rover sea craft shoreline handoff equal swarm consensus zero drift",
+        "land touring sea craft shoreline handoff equal swarm consensus zero drift",
     ] * 4
     tok = GoldendBPETokenizer.train(corpus, vocab_size=288)
     cfg = ForwardConfig(vocab_size=tok.vocab_size, dim=32, n_layers=2, n_heads=4, n_kv_heads=2, ffn_dim=64)
