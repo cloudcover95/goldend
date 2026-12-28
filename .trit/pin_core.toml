@@ -1,6 +1,10 @@
 # goldend/.trit/pin_core.toml
 # SPDX-License-Identifier: MIT
 # Protocol: goldend-osai-omega/1
+i2s_map = "gaia_i2s"
+export_i2s_map = "ms_i2s"
+entrypoint = "goldend.forward_infer"
+main_ref = "40f85b44402385b0e107751f99382a2920a5931f"
 
 [pin]
 slug = "goldend"
