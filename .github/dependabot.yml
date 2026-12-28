@@ -1,0 +1,65 @@
+# goldend/.github/dependabot.yml
+# SPDX-License-Identifier: MIT
+# Protocol: goldend-osai-omega/1 (stdlib-first Python + C11/ARM64 NEON; no Docker/GHA required)
+
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Indiana/Indianapolis"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-minor-days: 7
+      semver-major-days: 14
+    commit-message:
+      prefix: "deps(goldend)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "proto:goldend-osai-omega-1"
+      - "tier:t0-t1-t2"
+    groups:
+      goldend-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Uncomment ONLY if you commit a uv.lock file (and remove "pip" above to avoid duplicate PRs):
+  # - package-ecosystem: "uv"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #     time: "06:00"
+  #     timezone: "America/Indiana/Indianapolis"
+  #   open-pull-requests-limit: 5
+  #   cooldown:
+  #     default-days: 7
+  #   commit-message:
+  #     prefix: "deps(goldend-uv)"
+  #     include: "scope"
+  #   labels:
+  #     - "dependencies"
+  #     - "proto:goldend-osai-omega-1"
+
+  # Uncomment ONLY if optional workflows are later added under .github/workflows/:
+  # - package-ecosystem: "github-actions"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #     time: "06:00"
+  #     timezone: "America/Indiana/Indianapolis"
+  #   open-pull-requests-limit: 3
+  #   cooldown:
+  #     default-days: 7
+  #   commit-message:
+  #     prefix: "ci(goldend)"
+  #   labels:
+  #     - "dependencies"
+  #     - "proto:goldend-osai-omega-1"
