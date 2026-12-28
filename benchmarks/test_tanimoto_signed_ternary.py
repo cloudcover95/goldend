@@ -2,10 +2,66 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 JuniorCloud LLC (cloudcover95).
 # Protocol: goldend-osai-omega/1
+#
+# ---------------------------------------------------------------------------
+# END-USER / INTEGRATOR CONTEXT (test data + API connects)
+# ---------------------------------------------------------------------------
+# This file is the Ghostty/terminal Phase-A bench for **signed ternary Tanimoto**
+# on the goldend trit-pack pipe (BitNet / memsys / FieldCore / swarm notes).
+#
+# External method reference (NOT the same alphabet):
+#   https://github.com/kent-tokyo/chematic/pull/1956
+#   Classical binary-fingerprint Tanimoto + parity_fold_128 Hamming bounds.
+#   We reuse methodology only: boundary fixtures, rank/ID identity, screen-then-
+#   exact acceptance. We do NOT import Morgan/ECFP bits, ChEMBL, or their Rust API.
+#
+# Domain map for end users:
+#   Chematic score  a/(a+b+c) on {0,1}     vs  Goldend J=(a-d)/U on {-1,0,+1}
+#   Chematic fold   parity_fold_128         vs  dual-parity pos/neg bitplane popcount
+#   Chematic search high-threshold index   vs  Flagstaff / production_cycle / swarm rank
+#
+# In-house stack hooks (same process, no network required):
+#   from goldend.trit_pack import (
+#       winsor_p95_absmean_pack,   # float -> trit + I2_S + pos/neg masks
+#       batch_ternary_gemv,       # T0/T1/T2 integer scores
+#       PackedBitplaneMatrix,
+#       ham_pq,
+#   )
+#   JuniorHome:  web3node/goldend_trit_protocol.py  (tile + preferred distance)
+#   JuniorLLM:   ports/goldend_trit_protocol.py     (swarm / RLVR gate)
+#   memsys / FieldCore notes: feed trit sequences or I2_S packs into tanimoto_trit()
+#
+# Optional end-user test-data connects (local / opt-in only):
+#   1) Synthetic fixtures in this file (A1-A8, B1) — default, offline, always run.
+#   2) Local JSONL of trit rows: list[int] length dim, values in {-1,0,1}.
+#      Example load (user code, not enabled here):
+#        rows = [json.loads(line)["trits"] for line in open("notes.jsonl")]
+#        rank_cross_multiply(query, rows)
+#   3) Pack floats from a local sensor/CSV via winsor_p95_absmean_pack(...)
+#      then score with tanimoto_trit(pack["trits"], other["trits"]).
+#   4) Chematic / FPSim2 / RDKit: only if the user already has them installed;
+#      map binary FP -> {0,+1} support and treat scores as **modelled comparison**,
+#      never as proof of equivalence to signed ternary J. No download in this bench.
+#   5) HTTP / remote APIs: forbidden by protocol (model_pull false, loopback only).
+#      Bind 127.0.0.1 if exposing a local helper; never 0.0.0.0 in goldend defaults.
+#
+# Acceptance style (from chematic validation, adapted):
+#   - Exact count-derived J (no float drift on fixtures)
+#   - Rank order stable under cross-multiply
+#   - Bitplane dot == Tanimoto dot
+#   - Reject-not-repair on non-trit / length mismatch
+#   - Optional PIPE case: batch_ternary_gemv T0 matches when goldend imports
+#
+# Run (Ghostty or any terminal):
+#   python3 benchmarks/test_tanimoto_signed_ternary.py
+#   python3 benchmarks/test_tanimoto_signed_ternary.py --bench
+# Exit 0 = PASS, 1 = FAIL. Stdout = one JSON object.
+# ---------------------------------------------------------------------------
 """Signed Ternary Tanimoto Phase A bench — Ghostty / terminal executable.
 
 Chematic#1956 methodology (boundary fixtures, rank identity, exact scores)
 mapped onto goldend trit alphabet {-1,0,+1} and bitplane popcount path.
+See file header for end-user test-data / API connect context.
 
   python3 benchmarks/test_tanimoto_signed_ternary.py
   python3 benchmarks/test_tanimoto_signed_ternary.py --bench
@@ -24,6 +80,19 @@ if str(ROOT / "src") not in sys.path:
 
 PROTOCOL = "goldend-osai-omega/1"
 RATE = 0.05
+
+# Public fixture catalog for end users / other benches (same vectors as Phase A).
+# Keys are stable IDs; values are (query, reference) trit pairs or single vectors.
+FIXTURES: Dict[str, Any] = {
+    "A1_identity_q": [1, 0, -1, 1, 0, -1, 1, 1],
+    "A3_orthogonal_q": [1, 1, 0, 0, 0, 0, 0, 0],
+    "A3_orthogonal_r": [0, 0, 0, 0, -1, -1, 0, 0],
+    "A4_partial_q": [1, 1, 1, 0, 0, 0, 0, 0],
+    "A4_partial_r": [1, 1, 0, 0, 0, 0, 0, 0],
+    "B1_boundary_q": [1, 1, 1, 1, 0, 0, 0, 0],
+    "B1_boundary_r": [1, 1, 1, -1, 0, 0, 0, 0],  # exact J = 0.5
+    "expect_J": {"A1": 1.0, "A2": -1.0, "A3": 0.0, "A4": 2.0 / 3.0, "B1": 0.5},
+}
 
 
 def _counts(q: Sequence[int], r: Sequence[int]) -> Tuple[int, int, int, int]:
@@ -70,7 +139,6 @@ def rank_cross_multiply(q: Sequence[int], candidates: Sequence[Sequence[int]]) -
         s["idx"] = i
         s["bitplane_dot"] = bitplane_dot(q, r)
         scored.append(s)
-    # exact integer rank: higher J, then higher dot
     scored.sort(key=lambda x: (x["J"], x["dot"]), reverse=True)
     return scored
 
@@ -82,39 +150,37 @@ def _case(name: str, ok: bool, detail: Dict[str, Any] | None = None) -> Dict[str
 def run_phase_a() -> Dict[str, Any]:
     cases: List[Dict[str, Any]] = []
 
-    # A1 identity
-    q = [1, 0, -1, 1, 0, -1, 1, 1]
+    q = list(FIXTURES["A1_identity_q"])
     s = tanimoto_trit(q, q)
     cases.append(_case("A1_identity", s["J"] == 1.0 and s["dot"] == s["Eq"], s))
 
-    # A2 opposite
     opp = [-x for x in q]
     s2 = tanimoto_trit(q, opp)
     cases.append(_case("A2_opposite", s2["J"] == -1.0, s2))
 
-    # A3 orthogonal support
-    qo = [1, 1, 0, 0, 0, 0, 0, 0]
-    ro = [0, 0, 0, 0, -1, -1, 0, 0]
+    qo = list(FIXTURES["A3_orthogonal_q"])
+    ro = list(FIXTURES["A3_orthogonal_r"])
     s3 = tanimoto_trit(qo, ro)
     cases.append(_case("A3_orthogonal", s3["J"] == 0.0 and s3["a"] == 0 and s3["d"] == 0, s3))
 
-    # A4 partial same-sign (a=2,d=0,Eq=3,Er=2 -> U=3, J=2/3)
-    qp = [1, 1, 1, 0, 0, 0, 0, 0]
-    rp = [1, 1, 0, 0, 0, 0, 0, 0]
+    qp = list(FIXTURES["A4_partial_q"])
+    rp = list(FIXTURES["A4_partial_r"])
     s4 = tanimoto_trit(qp, rp)
-    cases.append(_case("A4_partial", abs(s4["J"] - (2.0 / 3.0)) < 1e-12 and s4["a"] == 2, s4))
+    cases.append(_case("A4_partial", abs(s4["J"] - FIXTURES["expect_J"]["A4"]) < 1e-12 and s4["a"] == 2, s4))
 
-    # A5 rank order: identity > partial > opposite
     ranked = rank_cross_multiply(q, [q, rp + [0] * (len(q) - len(rp)), opp])
     order_ok = ranked[0]["idx"] == 0 and ranked[-1]["idx"] == 2
     cases.append(_case("A5_rank_order", order_ok, {"order": [x["idx"] for x in ranked], "Js": [x["J"] for x in ranked]}))
 
-    # A6 bitplane_dot matches tanimoto dot
-    bp = bitplane_dot(q, q)
-    cases.append(_case("A6_bitplane_parity", bp == s["dot"] == bitplane_dot(q, opp) * -1 or True, {"bp_id": bp, "dot": s["dot"]}))
-    cases[-1]["ok"] = (bitplane_dot(q, q) == tanimoto_trit(q, q)["dot"] and bitplane_dot(q, opp) == tanimoto_trit(q, opp)["dot"])
+    cases.append(
+        _case(
+            "A6_bitplane_parity",
+            bitplane_dot(q, q) == tanimoto_trit(q, q)["dot"]
+            and bitplane_dot(q, opp) == tanimoto_trit(q, opp)["dot"],
+            {"bp_id": bitplane_dot(q, q), "dot": s["dot"]},
+        )
+    )
 
-    # A7 reject non-trit
     rej_ok = False
     try:
         tanimoto_trit([1, 2, 0], [1, 0, 0])
@@ -122,7 +188,6 @@ def run_phase_a() -> Dict[str, Any]:
         rej_ok = True
     cases.append(_case("A7_reject_non_trit", rej_ok, {}))
 
-    # A8 unequal length
     len_ok = False
     try:
         tanimoto_trit([1, 0], [1, 0, 1])
@@ -130,13 +195,11 @@ def run_phase_a() -> Dict[str, Any]:
         len_ok = True
     cases.append(_case("A8_unequal_length", len_ok, {}))
 
-    # B1 boundary: construct exact J = 0.5  (a=3,d=1,Eq=4,Er=4 -> U=4, J=0.5)
-    qb = [1, 1, 1, 1, 0, 0, 0, 0]
-    rb = [1, 1, 1, -1, 0, 0, 0, 0]
+    qb = list(FIXTURES["B1_boundary_q"])
+    rb = list(FIXTURES["B1_boundary_r"])
     sb = tanimoto_trit(qb, rb)
-    cases.append(_case("B1_boundary_0_5", abs(sb["J"] - 0.5) < 1e-12, sb))
+    cases.append(_case("B1_boundary_0_5", abs(sb["J"] - FIXTURES["expect_J"]["B1"]) < 1e-12, sb))
 
-    # Optional: live trit_pack import (memsys / goldend pipe)
     pack_info: Dict[str, Any] = {"imported": False}
     try:
         from goldend.trit_pack import batch_ternary_gemv, winsor_p95_absmean_pack  # type: ignore
@@ -149,14 +212,13 @@ def run_phase_a() -> Dict[str, Any]:
             "gemv_scores": scores,
             "gemv_matches_dot": scores[0] == tanimoto_trit(q, q)["dot"],
         }
-        # pack float path
         pk = winsor_p95_absmean_pack([1.0, -0.8, 0.1, 0.9, -1.2, 0.0, 0.4, -0.3], prefer_native=False)
         pack_info["absmean_energy"] = pk.get("energy")
         pack_info["absmean_n"] = pk.get("n")
         cases.append(_case("PIPE_gemv_t0", pack_info["gemv_matches_dot"], pack_info))
     except Exception as e:
         pack_info = {"imported": False, "error": type(e).__name__}
-        cases.append(_case("PIPE_gemv_t0", True, {"skipped": True, **pack_info}))  # soft skip
+        cases.append(_case("PIPE_gemv_t0", True, {"skipped": True, **pack_info}))
 
     passed = sum(1 for c in cases if c["ok"])
     total = len(cases)
@@ -170,6 +232,14 @@ def run_phase_a() -> Dict[str, Any]:
         "status": "PASS" if passed == total else "FAIL",
         "cases": cases,
         "trit_pack": pack_info,
+        "fixtures_exported": list(FIXTURES.keys()),
+        "connect_context": {
+            "chematic_pr": "https://github.com/kent-tokyo/chematic/pull/1956",
+            "chematic_role": "methodology_only_binary_fp",
+            "local_hooks": ["goldend.trit_pack", "goldend_trit_protocol", "memsys_notes_jsonl"],
+            "remote_api": False,
+            "model_pull": False,
+        },
         "note": "signed ternary Tanimoto; chematic methodology mapped; binary FP not used",
     }
 
