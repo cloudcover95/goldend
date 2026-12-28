@@ -1,0 +1,240 @@
+# goldend/.trit/mcp.toml
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 JuniorCloud LLC (cloudcover95).
+# Protocol: goldend-osai-omega/1 | MCP Spec: 2026-07-28
+# Repo-scoped MCP, C11/NEON Kernel, STARS, T67-16C1R, GEP & Home Federation manifest.
+
+[protocol]
+id = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+rate = 0.05
+bind_host = "127.0.0.1"
+mesh_dir = "~/.juniorhome/gaia_mesh"
+apply_default = false
+ue5_launch = false
+usgs_fetch = false
+ml_kem = false
+docker_default = false
+mint = false
+socket = false
+fetch = false
+model_pull = false
+parquet = false
+svd_removed = true
+watts_measured = false
+m4_claimed = false
+
+[kernel]
+repo = "goldend"
+role = "authoritative_l3_ternary_kernel_and_swarm_bus"
+backend = "trit"
+precision = "I2_S"
+c_symbol = "junior_absmean"                  # Frozen symbol; never rename
+c_kernel_owner = "goldend"                   # Authoritative L3 C11/ARM64 NEON/SWAR64 owner
+c_source = "csrc/goldend_trit.c"
+c11_flags = ["-O2", "-ffp-contract=off", "-std=c11", "-Wall", "-Wextra"]
+trit_pack_module = "src/goldend/trit_pack.py"
+forward_infer_module = "src/goldend/forward_infer.py"
+compute_envelope_module = "src/goldend/compute_envelope.py"
+tiers = ["T0_py_stdlib", "T1_bitplane", "T2_c11_neon_swar64", "T3_gguf_v3_tq2_0_local"]
+svd_env_gate = "JUNIOR_SVD"                  # Default 0; zero SVD on hot paths
+fieldcore_n = 32
+fieldcore_cap = 64
+stonefield_enabled = true                    # Immutable cold close_256 ternary anchor
+gaia_tick_scale = 0.97
+gaia_tick_floor = 0.35
+ternary_as_key = false                       # Never use I2_S hex as chain addr or KEM key
+parity_on_secret = false
+
+[kernel.trit_packing]
+internal_wire = "gaia_i2s"                   # 0->00, +1->01, -1->10 (LSB-first; [0,1,-1,0] -> 24)
+export_wire = "ms_i2s"                       # -1->00, 0->01, +1->10 (49) at bitnetd/GGUF boundary only
+gguf_format = "TQ2_0"                        # Pure-stdlib local GGUF v3 read/write; model_pull=false
+bpe_mode = "lossless_byte_level"
+ste_local_adaptation = true                  # BitNet b1.58 Straight-Through Estimator local step
+cold_formats = ["base243", "bitcos", "csr_ternary"]
+bitcos_hysteresis_low = 0.375
+bitcos_hysteresis_high = 0.40
+csr_sparsity_threshold = 0.85
+binary_opaque_extensions = [
+  ".gguf", ".int8", ".i2s", ".bin", ".blend", ".glb", ".stl",
+  ".parquet", ".so", ".dylib", ".dll", ".iso", ".img", ".tar", ".xz", ".zip",
+]
+
+[stars]
+enabled = true
+codec_module = "stars/bitcos_codec.py"
+router_module = "stars/trit_layout_router.py"
+math_module = "stars/star_inference_math.py"
+home_gep_module = "goldend/stars_home_gep.py"
+home_gep_bridge_module = "goldend/stars_home_gep_bridge.py"
+variants = [
+  "star-base-linear",                        # Primary multiply-free T0/T1/T2 dot rail
+  "star-var-colinear",                       # Rank-1 shared-axis phase-lock detector
+  "star-var-exponent",                       # Non-linear harmonic decay & tail compression
+  "star-var-floatmat",                       # Offline FP32 3x3 teacher ref only (Web3Node exception)
+]
+top3_triad = [
+  "stell-06-comp-5-octa",                    # 5-head orthogonal majority-trit consensus anchor
+  "stell-08-comp-10-tetra",                  # Chiral L/R torque (symmetric sum / antisymmetric curl)
+  "stell-09-excavated-dodec",                # Cavity shear repulsion & anomaly quarantine
+]
+cavity_shear_max = 0.85
+jepa_drift_max = 0.25
+route_key_formula = "11*dot - 9*ham"         # Exact integer multiplier-free route key
+two_bitcount_formula = "29*a - 11*d - 9*(eq+er)"
+gate_key_dim64 = -320
+zero_fn_energy_pruning = true                # Exact upper bound: min(E_q, E_r) < theta_dot
+two_stage_horizon_funnel = true              # Stage 1 flat bit-plane arena -> Stage 2 Triad re-rank
+
+[filters.t67_16c1r]
+enabled = true
+spec_id = "T67-16C1R"
+mode = "header_only"                         # Evaluates compact headers only; never expands bodies
+bus_module = "src/goldend/agent_swarm_bus.py"
+router_class = "EqualSwarmRouter"
+swarm_peers = 5                              # 5-peer equal swarm consensus
+durable_bus = "DurableTritBus"
+storage_backend = "sqlite_wal"               # Zero-drift WAL replay; parquet=false
+allow_body_traversal = false
+allow_binary_opaque_ingress = false
+zero_fn_energy_precheck = true
+audit_ledger = "~/.juniorhome/gaia_mesh/t67_16c1r_kinship_ledger.jsonl"
+
+[gep]
+enabled = true
+channels_module = "goldend/gep_channels.py"
+pipeline_module = "goldend/gep_pipeline.py"
+scheduler_module = "goldend/scheduler_design.py"
+model_coop_module = "goldend/model_cooperation.py"
+channels = ["fetch", "drive", "memsys", "omega", "agi_sdk"]
+pareto_anti_bloat = true                     # Length-regularized GEPA Pareto frontier selection
+gdi_weights = [0.35, 0.30, 0.20, 0.15]       # Quality, Usage, Coherence, Recency
+et_timezone = "America/Indiana/Indianapolis"
+quant_window_hold = ["07:05", "09:05"]
+commit_cooldown_hours = 12                   # NO_GAP_SKIP guard
+
+[mce]
+enabled = true
+non_merge_envelopes = true                   # goldend compute_envelope != JuniorHome LandSea envelope
+local_envelope = "src/goldend/compute_envelope.py"
+home_envelope_peer = "JuniorHome/bench/landsea/envelope.py"
+federation_role = "federation:active"        # Non-slot peer (slot=None, pin:probe-only in JuniorHome)
+registry_slot_claimed = false                # Never self-assigns a JuniorHome pin slot
+thermal_guard_c = 72.0                       # Sheds CAD / non-essential Track A
+survival_track_c = 84.0                      # Drops to Track C T0/T2 survival
+battery_survival_soc_pct = 20.0
+
+[vaults]
+# Read/append integration targets shared with JuniorHome (zero-trust isolated)
+zero_trust_skip_dirs = [
+  "01_Legal",
+  "02_Assets",
+  "Financial",
+  "juniorcloud-ops",
+  "JuniorSolana",
+  ".obsidian",
+  ".trash",
+  ".git",
+]
+seal_hash_algos = ["sha256", "sha3_256", "blake2b"]
+authoritative_seal = "close_256"             # Full 64-hex; 16-hex close is display alias only
+obsidian_vault_root = "~/JuniorBrain-Vault"
+omega_vault_root = "~/JuniorBrain-Vault/06_Hephaestus_CAD"
+agi_vault_root = "~/JuniorBrain-Vault/04_AGI_Decisions"
+memsys_palace_dir = "~/.juniorhome/memsys_palace"
+git_commit_chain_ledger = "~/.juniorhome/gaia_mesh/git_commit_chain.jsonl"
+
+# ---------------------------------------------------------------------------
+# Active Ecosystem Modules & Federation Peers (Deduplicated)
+# Dynamic source of truth remains JuniorHome config/pin_registry.toml
+# ---------------------------------------------------------------------------
+[active_modules]
+# Core goldend Native Stack
+goldend = true              # This repo: authoritative L3 C11/NEON trit kernel, STARS, T67 & GEP bus
+juniorhome = true           # Upstream sovereign OS hub, 6-plane orchestrator & Flagstaff 6-vote host
+juniorllm = true            # Local ternary LLM consumer, FieldCore & T3 GGUF header probe (no pull)
+bitnet_mlx = true           # Sibling Apple Silicon MLX & trit_pack_front math peer
+osai = true                 # Deterministic goldend-osai-omega/1 gate & contract verifier
+junioros = true             # Bootable Linux 6.18.70 kernel target & Landlock/seccomp host
+
+# Spatial, CAD & Robotics Interop
+sceneforge = true           # Active CAD viewer & JuniorDrive robotics scene generator (agent_* glTF)
+mathforge = true            # Generative math core paired with SceneForge
+juniordrive = true          # FDS sensor fusion & zero-SVD ternary kinematic rollout consumer
+junioromega = true          # Spatial engineering CAD/CAM DAG & headless fabrication bridge
+juniorengrtools = true      # Analytical 2D truss FEA & Mars 5 DFM rail consumer
+juniorstonefield = true     # StoneField immutable cold ternary field anchor & terrain primitives
+juniorastra = true          # DEM capsule & spatial terrain rail (usgs_fetch=false)
+juniornavmesh = true        # Deterministic navmesh & pathing rail
+juniorxr = true             # Spatial sensing & lean VR math bindings
+
+# Vault, Fetch, Memory & Evolution Interop
+juniorfetch = true          # 5-channel local parser (Docling/PyMuPDF/ast optional; binary_opaque veto)
+juniormemsys = true         # Verbatim JSONL Wings/Halls/Rooms Memory Palace & context culler
+agi_sdk = true              # GEP/GEPA Pareto evolution & bounded Olympus swarms
+juniorcoach = true          # Sovereign swarm vault & zero-YAML recipe runner
+juniorclimbs = true         # Local gym POS, waivers & Gaia telemetry
+
+# Quant & Local Chain Interop (Paper-Only / Mint-False)
+juniorstock = true          # Paper-gate quant plane (PAPER_ONLY=true, hid_on_equity=false)
+juniorquant = true          # ATML & ternary flip sandbox (thermal-governed, watts_measured=false)
+web3node = true             # Local trit-pack hash chain & git commit blocks (mint=false, socket=false)
+juniorsol = true            # Live paper-default on-chain research consumer
+
+# Edge Hardware, SBCs & Federation Peers
+juniorland = true           # Land federation peer (Touring kinematics & M4/workstation hub)
+juniorsea = true            # Sea federation peer (austere Linux 6.18 / RPi 5 / Orin spokes)
+juniordeck = true           # Mechanical/analog gated hardware port (24mm/2.54mm, CV +/-5V, live=false)
+crispy_mouse = true         # Sov.PIO ATmega32U4 + MPU-6050 HMI (hid_on_equity=false)
+juniorpipython = true       # ARM/RPi edge Python runtime & PIO state machines
+juniorarmiot = true         # ARM IoT & lab-floor loopback hooks
+juniorcrowdmesh = true      # Local mesh peer & topology simulation
+juniorforummesh = true      # Local BitNet thread & digest indexing
+juniorpoker = true          # Deterministic game-state & math harness
+junioraie = true            # Edge AI evaluation & bench_pipe (ms/note)
+terraforms = true           # Local Phase-0/1 ablation staging only
+
+# Explicit Exclusions / Isolated Lanes
+frameforge = false          # Arena fighter core isolated; NOT a CAD/SceneForge/inference surface
+juniorsolana = false        # Archived; hard blocked (JuniorSOL is live)
+
+# ---------------------------------------------------------------------------
+# MCP 2026-07-28 Loopback & Stdio Servers
+# ---------------------------------------------------------------------------
+[servers.goldend_stdio]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "stdio"
+command = "python3"
+args = ["-P", "-m", "goldend.mcp_stdio"]
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
+tasks_extension = true                       # tasks/get, tasks/update, tasks/cancel (no tasks/list)
+elicitation_mode = "InputRequiredResult"
+tools = [
+  "goldend_trit_pack",
+  "goldend_gemv_bench",
+  "goldend_forward_infer",
+  "t67_16c1r_kinship_filter",
+  "stars_triad_score",
+  "gep_pareto_cycle",
+]
+
+[servers.juniorhome_mce_peer]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/api/mcp"
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
