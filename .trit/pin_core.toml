@@ -1,13 +1,41 @@
+# goldend/.trit/pin_core.toml
 # SPDX-License-Identifier: MIT
+# Protocol: goldend-osai-omega/1
+
+[pin]
+slug = "goldend"
+repo_class = "federation:active"             # Non-slot peer until parity + explicit Cloud approval
+pin_status = "pin:probe-only"
+slot = "none"
+runtime_planes = ["os", "notes", "vault"]
+c_kernel_owner = true
 protocol = "goldend-osai-omega/1"
-repo = "goldend"
-role = "protocol_core"
-runtime = "os"
-bind = "127.0.0.1"
+mcp_manifest = ".trit/mcp.toml"
+gate_cmd = "make gate"
+
+[tags]
+core_values = [
+  "proto:goldend-osai-omega-1",
+  "math:winsor-p95-trit-i2s",
+  "tier:t0-t1-t2",
+  "net:loopback-127-0-0-1",
+  "mesh:gaia-jsonl",
+  "pq:hashlib-now-mlkem-false",
+  "iface:linux618-cli-mcp",
+  "git:additive-no-actions",
+]
+
+[invariants]
+bind_host = "127.0.0.1"
 rate = 0.05
+junior_svd = 0
 mint = false
 socket = false
 fetch = false
 model_pull = false
 ue5_launch = false
 ml_kem = false
+parquet = false
+watts_measured = false
+m4_claimed = false
+ternary_as_key = false
