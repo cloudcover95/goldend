@@ -30,10 +30,10 @@ class TestSeaOnset124(unittest.TestCase):
         self.assertFalse(s["physics_changed"])
         self.assertFalse(s["silent_default_change"])
         self.assertIn("sea_onset124", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 144)
+        self.assertEqual(a["modules_mapped"], 146)
         self.assertEqual(len(inference()["close"]), 16)
 
 

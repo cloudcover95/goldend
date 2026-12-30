@@ -182,17 +182,17 @@ class TestLedgerParity(unittest.TestCase):
         for row, entry in zip(rows, entries):
             self.assertEqual(row["close_256"], entry["close_256"])
             self.assertEqual(row["prev_256"], entry["prev_256"])
-        self.assertEqual(tip[:16], "a090bbc5f0a70681")
+        self.assertEqual(tip[:16], "8a302ea4b38dd4ef")
 
 
 class TestRegistration(unittest.TestCase):
     def test_registered_in_ecosystem(self):
         self.assertIn("sha_tag126", MODULE_MAP)
         self.assertEqual(MODULE_MAP["sha_tag126"][:2], ("JuniorOS", "os"))
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 144)
+        self.assertEqual(a["modules_mapped"], 146)
 
 
 if __name__ == "__main__":

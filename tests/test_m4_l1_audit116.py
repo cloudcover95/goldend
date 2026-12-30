@@ -6,7 +6,7 @@ class TestM4L1Audit116(unittest.TestCase):
     def test_status(self):
         s=m4_l1_audit116_status()
         self.assertEqual(s["ecosystem_modules"],79)
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
         self.assertEqual(s["registry"]["goldend"],28)
         self.assertFalse(s["flags"]["socket"]); self.assertFalse(s["watts_measured"])
     def test_measured(self):

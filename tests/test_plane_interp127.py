@@ -240,12 +240,12 @@ class TestPlaneInterp127(unittest.TestCase):
             v for k, v in s["flags"].items() if k != "svd_removed"))
         self.assertFalse(s["flags"]["train"])
         self.assertIn("plane_interp127", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 144)
-        self.assertEqual(s["ecosystem_modules"], 144)
+        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(s["ecosystem_modules"], 146)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 144)
-        self.assertEqual(a["modules_on_disk"], 144)
+        self.assertEqual(a["modules_mapped"], 146)
+        self.assertEqual(a["modules_on_disk"], 146)
 
 
 if __name__ == "__main__":

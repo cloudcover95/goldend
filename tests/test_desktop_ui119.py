@@ -9,7 +9,7 @@ class DesktopUi119Test(unittest.TestCase):
         self.assertEqual((m["pages"], m["external_assets"], m["mit_pages"]), (15, 0, 15))
         self.assertEqual(m["server_routes"], m["ui_api_refs"])
         self.assertEqual(m["server_not_ui"], []); self.assertEqual(m["ui_not_server"], [])
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
     def test_status_flags_registry(self):
         s = d.desktop_ui119_status()
         self.assertFalse(any(v for k,v in s["flags"].items() if k!="svd_removed"))

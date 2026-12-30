@@ -39,7 +39,7 @@ class TestTritKernel121(unittest.TestCase):
         s = status()
         self.assertEqual(s["canonical_default"], CANONICAL_PATH)
         self.assertFalse(s["flags"]["mint"]); self.assertFalse(s["watts_measured"])
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
         self.assertTrue(audit()["aligned"])
 
 

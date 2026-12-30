@@ -18,7 +18,7 @@ class TestScorerMask119(unittest.TestCase):
         self.assertEqual(MEASURED["saturation_n_median"], 45.0)
         self.assertEqual(MEASURED["projected_peak_movement"], {})
         self.assertTrue(MEASURED["reproduction_exact"])
-        self.assertEqual(len(MODULE_MAP), 144)
+        self.assertEqual(len(MODULE_MAP), 146)
 
     def test_verdict_no_silent_default(self):
         v = verdict()
