@@ -32,10 +32,10 @@ class TestSeaMag119(unittest.TestCase):
         self.assertFalse(s["physics_changed"])
         self.assertFalse(s["silent_default_change"])
         self.assertIn("sea_mag119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 148)
+        self.assertEqual(len(MODULE_MAP), 149)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 148)
+        self.assertEqual(a["modules_mapped"], 149)
         self.assertEqual(len(inference()["close"]), 16)
 
 

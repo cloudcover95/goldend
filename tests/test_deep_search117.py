@@ -5,7 +5,7 @@ from goldend.deep_search117 import *
 class TestDeepSearch117(unittest.TestCase):
     def test_status96(self):
         s=deep_search117_status();self.assertEqual(s["ecosystem_modules"],96)
-        self.assertEqual(len(MODULE_MAP), 148);self.assertEqual(s["recovered_py_unique"],173)
+        self.assertEqual(len(MODULE_MAP), 149);self.assertEqual(s["recovered_py_unique"],173)
     def test_entropy_mesh(self):
         self.assertEqual(shannon_entropy([1]*20),0.0)
         self.assertGreater(shannon_entropy(list(range(100))),2)

@@ -5,7 +5,7 @@ from goldend.omni_legacy117 import *
 class TestOmniLegacy117(unittest.TestCase):
     def test_status96(self):
         s=omni_legacy117_status(); self.assertEqual(s["ecosystem_modules"],96)
-        self.assertEqual(len(MODULE_MAP), 148); self.assertFalse(s["flags"]["mint"])
+        self.assertEqual(len(MODULE_MAP), 149); self.assertFalse(s["flags"]["mint"])
     def test_robust_z(self):
         self.assertEqual(robust_z([1,1,1,1]),0.0)
         self.assertLess(robust_z([10,11,10,11,10,5]),0)
