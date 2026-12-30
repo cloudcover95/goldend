@@ -29,7 +29,7 @@ class TestParityTanimoto120(unittest.TestCase):
         self.assertEqual(energy_window(40, 1, 2), (20, 80))
         q = [1] * 40 + [0] * 24; r = [1] * 40 + [0] * 24
         self.assertTrue(gate_pass(q, r, 1, 2))
-        self.assertEqual(len(MODULE_MAP), 147)
+        self.assertEqual(len(MODULE_MAP), 148)
 
 if __name__ == "__main__":
     unittest.main()

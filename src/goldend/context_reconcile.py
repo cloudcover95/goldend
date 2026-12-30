@@ -38,7 +38,7 @@ CANONICAL = {
     "delivery": "chat_attach+google_drive", "email": "not_live",
     "phoenix_commits": False,
     # context57+ (pack104 ecosystem57 -> pack114 ecosystem65 -> stage115 ecosystem73 mathforge_scale115 -> stage116 ecosystem74 land_terrain116 -> ecosystem75 sea_current116 -> ecosystem76 frameforge116 -> ecosystem77 desktop_ui116 -> ecosystem78 gemipacker116 -> ecosystem79 m4_l1_audit116 -> ecosystem80 registry_parity116 -> ecosystem81 m4_bench_v2_116 -> ecosystem82 dual_parity116 -> ecosystem83 m4_dual_receipt116 -> ecosystem84 ue5_gate116 -> ecosystem85 local_workflows116 -> stage117 ecosystem86 daily_audit117 -> ecosystem87 scorer_mask117 -> ecosystem88 night_audit117 -> ecosystem89 m4_raw_horizon117)
-    "ecosystem_modules": 147, "scheduler_lanes": 22,
+    "ecosystem_modules": 148, "scheduler_lanes": 22,
     "gep_channels": {"fetch": 6, "memsys": 5, "omega": 7,
                      "drive": 17, "agi": 15},
     "gates_held": ["memsys_clone", "omega_repo"],
@@ -163,7 +163,7 @@ c = "deterministic fallback"
 cross_fallback = false
 
 [context57plus]
-ecosystem_modules = 147
+ecosystem_modules = 148
 scheduler_lanes = 22
 gep_channels = "fetch6 memsys5 omega7 drive17 agi15"
 gates_held = "memsys_clone omega_repo concepts-only"

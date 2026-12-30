@@ -7,6 +7,6 @@ class T(unittest.TestCase):
         self.assertFalse(MEASURED["network_contents_in_drive"])
         self.assertTrue(MEASURED["v01_keys_placeholder"])
     def test_status(self):
-        s=status(); self.assertEqual(len(MODULE_MAP), 147)
+        s=status(); self.assertEqual(len(MODULE_MAP), 148)
         self.assertFalse(s["flags"]["fetch"]); self.assertFalse(s["flags"]["socket"])
 if __name__=="__main__": unittest.main()
