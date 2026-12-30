@@ -204,6 +204,13 @@ def fighter_step(state, move_trit=0, jump_trit=0, down_trit=0, attrs=FORGE,
             raise ValueError("trit inputs only")
     floors = floors if floors is not None else [Floor(p) for p in PLATFORMS]
     s = dict(state)
+    # Non-rigid load is contact-only: the floor the fighter was grounded
+    # on (and did not jump from) or lands on this tick. A fighter merely
+    # sharing the platform column -- above, below, or already KO'd past
+    # the blastzone -- must not deflect it (pre-fix: 0.999 sag from
+    # y=-50 under plat_l).
+    contact_floor = s.get("floor") if s.get("grounded") \
+        and jump_trit != 1 else None
     vy = s["vy"] - attrs["gravity"]
     fall_cap = attrs["fast_fall_speed"] if down_trit == -1 \
         else attrs["terminal_velocity"]
@@ -218,8 +225,11 @@ def fighter_step(state, move_trit=0, jump_trit=0, down_trit=0, attrs=FORGE,
     s["x"] += s["vx"]; s["y"] += s["vy"]
     s["grounded"] = False
     for f in floors:
-        f.step(load=attrs["weight"] if f.spans(s["x"]) else 0.0)
-        if f.lands(s["x"], y_prev, s["y"], s["vy"], down_trit):
+        will_land = f.lands(s["x"], y_prev, s["y"], s["vy"], down_trit)
+        loaded = will_land or (f.p["id"] == contact_floor
+                               and f.spans(s["x"]))
+        f.step(load=attrs["weight"] if loaded else 0.0)
+        if will_land:
             s["y"] = f.top; s["vy"] = 0.0; s["grounded"] = True
             s["jumps_left"] = attrs["jumps"]; s["floor"] = f.p["id"]
             break
@@ -337,10 +347,19 @@ GENERATOR_SCHEMA = {
 
 
 def quantize_generator_output(values, n=8):
-    """Floats or trits from any generator -> exactly n trits + pack hex."""
+    """Floats or trits from any generator -> exactly n trits + pack hex.
+
+    Non-finite output is an illegal proposal: rejected, never repaired
+    (pre-fix NaN/inf silently quantized to all-zero trits and the arena
+    was accepted). JEPA bound: this gate computes zero JEPA/SIGReg
+    inference -- junior_absmean trit quantization only; a JEPA generator
+    plugged in here carries its own LeJEPA/SIGReg bound upstream, and
+    no SVD is used. Scaling: no residency/GOPS change (8 trits)."""
     vals = [float(v) for v in values]
     if not vals:
         raise ValueError("generator returned no values")
+    if not all(math.isfinite(v) for v in vals):
+        raise ValueError("generator returned non-finite values")
     if all(v in (-1.0, 0.0, 1.0) for v in vals):
         trits = [int(v) for v in vals]
     else:

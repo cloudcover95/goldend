@@ -8,26 +8,7 @@ this module is goldend-side parity only."""
 from __future__ import annotations
 from .core import PROTOCOL, RATE, BIND, FLAGS, pack_i2s_hex, gaia_receipt
 from .frameforge import quantize_generator_output
-from . import agi, omega, blackbox, web3node
-try:
-    from . import stock
-except ImportError:
-    class _StockFallback:
-        @staticmethod
-        def inference(returns, prev="0"*16):
-            mean_r = sum(returns) / max(len(returns), 1)
-            side = "BUY" if mean_r > 0.001 else ("SELL" if mean_r < -0.001 else "FLAT")
-            score = round(mean_r * 100.0, 4)
-            pack = pack_i2s_hex([1 if r > 0 else (-1 if r < 0 else 0) for r in returns])
-            return {
-                "side": side,
-                "score": score,
-                "notional_c": 0,
-                "paper_only": True,
-                "broker": False,
-                "receipt": gaia_receipt(f"stock_fallback side={side} score={score} paper_only", prev, pack),
-            }
-    stock = _StockFallback()
+from . import agi, omega, stock, blackbox, web3node
 
 JUNIORAGI_PROTOCOL = {"protocol": PROTOCOL, "rate": RATE, "bind": BIND,
  "flags": dict(FLAGS), "slots": [15, 16, 7, 10, 13],
