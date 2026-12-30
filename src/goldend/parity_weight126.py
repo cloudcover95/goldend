@@ -250,7 +250,7 @@ def verdict():
 def parity_weight126_status():
     stab = stability()
     return {"protocol": PROTOCOL, "rate": RATE, "bind": BIND,
-            "flags": dict(FLAGS), "ecosystem_modules": 141,
+            "flags": dict(FLAGS), "ecosystem_modules": 142,
             "stage": 126, "pack": "stage_unpackaged_pack121_pending",
             "domain": "parity trit weighting candidate bundle453 "
                       "constant var0 series116/119/125 stability "

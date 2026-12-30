@@ -35,7 +35,7 @@ class TestUe5Gate116(unittest.TestCase):
     def test_status_ecosystem84(self):
         s = ue5_gate116_status()
         self.assertEqual(s["ecosystem_modules"], 84)
-        self.assertEqual(len(MODULE_MAP), 141)
+        self.assertEqual(len(MODULE_MAP), 142)
         self.assertIn("ue5_gate116", MODULE_MAP)
         self.assertFalse(s["launch"]); self.assertTrue(audit()["aligned"])
 if __name__ == "__main__": unittest.main()

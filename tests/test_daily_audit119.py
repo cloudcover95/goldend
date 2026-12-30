@@ -31,10 +31,10 @@ class TestDailyAudit119(unittest.TestCase):
                                          "goldend": 28})
         self.assertFalse(s["watts_measured"])
         self.assertIn("daily_audit119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 141)
+        self.assertEqual(len(MODULE_MAP), 142)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 141)
+        self.assertEqual(a["modules_mapped"], 142)
         self.assertEqual(len(inference()["close"]), 16)
 
 

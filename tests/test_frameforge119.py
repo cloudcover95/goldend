@@ -38,7 +38,7 @@ class TestFrameForge119(unittest.TestCase):
     def test_status_verdict_ecosystem(self):
         s = frameforge119_status()
         self.assertEqual(s["ecosystem_modules"], 102)
-        self.assertEqual(len(MODULE_MAP), 141)
+        self.assertEqual(len(MODULE_MAP), 142)
         self.assertTrue(audit()["aligned"])
         self.assertFalse(verdict()["shared_floor_combined_load_applied"])
         for k in ("mint", "socket", "fetch", "model_pull",

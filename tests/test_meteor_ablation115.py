@@ -51,7 +51,7 @@ class TestMeteorAblation115(unittest.TestCase):
         self.assertEqual(s["ecosystem_modules"], 73)
         self.assertFalse(s["routing_default"])
         self.assertIn("meteor_ablation115", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 141)
+        self.assertEqual(len(MODULE_MAP), 142)
         self.assertEqual(len(inference()["close"]), 16)
 
 if __name__ == "__main__":
