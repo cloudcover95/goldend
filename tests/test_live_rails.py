@@ -1,6 +1,5 @@
 import sys, unittest
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0,"/home/hatch/workspace/juniorcloud/goldend")
 from goldend.live_rails import *
 class T(unittest.TestCase):
  def test_all_ok_deterministic(self):

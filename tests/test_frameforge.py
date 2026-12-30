@@ -133,6 +133,43 @@ class GeneratorInterface(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_arena(lambda ctx: [])
 
+    def test_nonfinite_generator_rejected_not_repaired(self):
+        # NaN/inf used to quantize to all-zero trits and be accepted.
+        from goldend.frameforge import generate_arena, quantize_generator_output
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                quantize_generator_output([bad] * 8)
+            with self.assertRaises(ValueError):
+                generate_arena(lambda ctx, b=bad: [b] * 8)
+            with self.assertRaises(ValueError):  # one bad value poisons all
+                quantize_generator_output([1.0, 0.0, bad])
+
+    def test_soft_floor_load_is_contact_only(self):
+        # Sharing plat_l's column from below (even past the bottom
+        # blastzone) must not deflect the non-rigid floor.
+        floors = [Floor(p) for p in PLATFORMS]
+        s = {"x": -54.0, "y": -50.0, "vx": 0.0, "vy": 0.0,
+             "grounded": False, "jumps_left": 2, "tick": 0}
+        for _ in range(120):
+            s = fighter_step(s, floors=floors)
+        self.assertEqual(s["ko"], "bottom")
+        self.assertAlmostEqual(floors[1].deflection, 0.0, places=9)
+        # Grounded contact still sags to the roster target and recovers
+        # after jumping off.
+        floors = [Floor(p) for p in PLATFORMS]
+        s = {"x": -54.0, "y": 60.0, "vx": 0.0, "vy": 0.0,
+             "grounded": False, "jumps_left": 2, "tick": 0}
+        for _ in range(120):
+            s = fighter_step(s, floors=floors)
+        self.assertTrue(s["grounded"]); self.assertEqual(s["floor"], "plat_l")
+        self.assertAlmostEqual(floors[1].deflection, 1.0, delta=0.02)  # spring settling
+        s = fighter_step(s, jump_trit=1, floors=floors)
+        for _ in range(600):
+            s = fighter_step(s, move_trit=1, floors=floors)
+            if s["ko"]:
+                break
+        self.assertAlmostEqual(floors[1].deflection, 0.0, places=2)
+
 class RosterBoundsBundle(unittest.TestCase):
     def test_roster_parity_and_bounds(self):
         from goldend.frameforge import FIGHTERS, bounds_audit

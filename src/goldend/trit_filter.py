@@ -35,6 +35,23 @@ def dot_ham_fast(ap: int, an: int, bp: int, bn: int):
 def route_key(dot: int, ham: int) -> int:
     return 11 * dot - 9 * ham  # 11=8+2+1, 9=8+1 shift-add
 
+def route_key_planes(ap: int, an: int, bp: int, bn: int,
+                     ea: int, eb: int) -> int:
+    """Route key direct from bitplane ints: 2 bit_counts, not 6.
+
+    a=agree positions, d=disagree positions. Pos/neg planes are
+    disjoint within each vector, so agree-pos and agree-neg masks
+    are disjoint (likewise disagree): a and d are each ONE
+    bit_count of an OR. dot=a-d, ham=ea+eb-2a, hence
+    key=11(a-d)-9(ea+eb-2a)=29a-11d-9(ea+eb). Exact identity,
+    verified vs route_key(dot_ham_fast(...)) in tests. Energies
+    ea/eb are caller-known (embed/filter already carry them), so
+    no extra pass. Precondition: ap&an==0 and bp&bn==0 (true by
+    construction in junior_absmean embed)."""
+    a = ((ap & bp) | (an & bn)).bit_count()
+    d = ((ap & bn) | (an & bp)).bit_count()
+    return 29 * a - 11 * d - 9 * (ea + eb)
+
 def key_upper_bound(ea: int, eb: int) -> int:
     return 29 * min(ea, eb) - 9 * (ea + eb)
 
@@ -54,7 +71,7 @@ def filter_route(file_planes, centroids, peak_keys, dim=64):
             pruned += 1; continue
         evaluated += 1
         cip, cin = planes_to_ints(cp, cn)
-        key = route_key(*dot_ham_fast(fp, fn, cip, cin))
+        key = route_key_planes(fp, fn, cip, cin, fe, ce)
         if peak is None or key > peak: peak_keys[dom] = key
         if key > -29 * dim and (best_key is None or key > best_key):
             best_key, best_dom = key, dom
@@ -140,7 +157,7 @@ def filter_route_indexed(file_planes, index, peak_keys):
                 and peak is not None and bound <= peak):
             pruned += 1; continue
         evaluated += 1
-        key = route_key(*dot_ham_fast(fp, fn, cip, cin))
+        key = route_key_planes(fp, fn, cip, cin, fe, ce)
         if peak is None or key > peak: peak_keys[dom] = key
         if key > -29 * dim and (best_key is None or key > best_key):
             best_key, best_dom = key, dom
@@ -196,3 +213,88 @@ def skew_bench(n_files=400, dim=64):
             "n_files": n_files, "dim": dim, "cells": cells,
             "exact_key_peaks_64_skew09": exact,
             "timing": "single-run wall, labelled not benchmark-grade"}
+
+# --- linear optimization: pure-distance matrix scan (pack77) ---
+# Trit scoring as a linear objective over the coordinate matrix.
+# For query q, row r (trits): ham = L1(q,r) exactly (disagree=2,
+# zero-vs-nonzero=1), L2sq = eq+er-2dot. Hence
+#   key = 11dot-9ham,  2*key = 11*eq - D,
+#   D = 11*L2sq + 18*L1 - 11*er = sum_i C[q_i][r_i]
+# with per-coordinate contribution table (pure distance, no dot):
+#        r=-1  r=0  r=+1
+#  q=-1   -11   29    69
+#  q= 0    18    0    18
+#  q=+1    69   29   -11
+# Maximizing key over matrix rows == minimizing D (eq fixed).
+# Scanning a row one side to the other, partial sum S is a linear
+# program bound: unscanned coords contribute >= -11 each where
+# q!=0 (agree) and >= 0 where q==0, so D >= S - 11*rem_qnz.
+# Prune (exact early abandon) when that lower bound cannot beat
+# the incumbent D, or cannot reach a key gate. This is the same
+# objective web3node polarity/horizon and JuniorHome routing use
+# (11dot-9ham), restated as distance so partial sums prune.
+# No SVD, integer only, flags false.
+DIST_C = ((-11, 29, 69), (18, 0, 18), (69, 29, -11))  # [q+1][r+1]
+
+def pure_distance(q, r):
+    """Exact D, L1, L2sq, dot, ham, key for trit vectors q, r."""
+    if len(q) != len(r): raise ValueError("dim mismatch")
+    l1 = l2 = dot = eq = er = 0
+    for a, b in zip(q, r):
+        if a not in (-1, 0, 1) or b not in (-1, 0, 1):
+            raise ValueError("non-trit input rejected, not repaired")
+        l1 += abs(a - b); l2 += (a - b) * (a - b); dot += a * b
+        eq += a != 0; er += b != 0
+    D = 11 * l2 + 18 * l1 - 11 * er
+    key = route_key(dot, l1)  # ham == L1 for trits
+    assert 2 * key == 11 * eq - D
+    assert D == sum(DIST_C[a + 1][b + 1] for a, b in zip(q, r))
+    return {"D": D, "l1": l1, "l2sq": l2, "dot": dot, "ham": l1,
+            "eq": eq, "er": er, "key": key}
+
+def _scan_order(q, order):
+    n = len(q)
+    if order == "ltr": return list(range(n))
+    if order == "rtl": return list(range(n - 1, -1, -1))
+    if order == "query_first":  # nonzero-q coords first: penalties early
+        return sorted(range(n), key=lambda i: (q[i] == 0, i))
+    raise ValueError(f"unknown order {order!r}")
+
+def matrix_distance_scan(q, rows, order="ltr", gate_key=None):
+    """Argmin D (== argmax key) over rows [(name, trits)] or [trits],
+    exact early abandon one side of the matrix to the other.
+    Ties keep first row. gate_key: also prune rows that cannot
+    reach key>=gate_key (D <= 11eq-2*gate). Returns
+    (best_name, best_key, stats) with coords_visited/pruned_rows."""
+    idx = _scan_order(q, order)
+    eq = sum(1 for a in q if a != 0)
+    # suffix count of unscanned nonzero-q coords per scan position
+    rem_qnz = [0] * (len(idx) + 1)
+    for p in range(len(idx) - 1, -1, -1):
+        rem_qnz[p] = rem_qnz[p + 1] + (q[idx[p]] != 0)
+    gate_D = None if gate_key is None else 11 * eq - 2 * gate_key
+    best_name, best_D = None, None
+    visited = pruned = full = 0
+    for row in rows:
+        name, r = row if isinstance(row, tuple) else (None, row)
+        if len(r) != len(q): raise ValueError("dim mismatch")
+        S = 0; cut = False
+        for p, i in enumerate(idx):
+            a, b = q[i], r[i]
+            if a not in (-1, 0, 1) or b not in (-1, 0, 1):
+                raise ValueError("non-trit input rejected, not repaired")
+            S += DIST_C[a + 1][b + 1]; visited += 1
+            lb = S - 11 * rem_qnz[p + 1]
+            if (best_D is not None and lb >= best_D) or \
+               (gate_D is not None and lb > gate_D):
+                pruned += 1; cut = True; break
+        if cut: continue
+        full += 1
+        if best_D is None or S < best_D:
+            best_D, best_name = S, name
+    best_key = None if best_D is None else (11 * eq - best_D) // 2
+    return best_name, best_key, {
+        "coords_visited": visited, "coords_total": len(rows) * len(q),
+        "visited_frac": round(visited / max(1, len(rows) * len(q)), 4),
+        "pruned_rows": pruned, "full_rows": full, "order": order,
+        "best_D": best_D}
