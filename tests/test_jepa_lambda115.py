@@ -36,7 +36,7 @@ class TestJepaLambda115(unittest.TestCase):
         self.assertFalse(s["silent_default_change"])
         self.assertFalse(s["ppl_gain_claim"])
         self.assertIn("jepa_lambda115", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 142)
+        self.assertEqual(len(MODULE_MAP), 143)
         self.assertEqual(len(inference()["close"]), 16)
 
 if __name__ == "__main__":

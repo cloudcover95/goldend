@@ -45,7 +45,7 @@ class TestMathforgeMultiseed119(unittest.TestCase):
                              ("mint", "socket", "fetch", "model_pull",
                               "ue5_launch", "ml_kem")))
         self.assertIn("mathforge_multiseed119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 142)
+        self.assertEqual(len(MODULE_MAP), 143)
         self.assertEqual(len(inference()["close"]), 16)
         self.assertEqual(len(s["close_256"]), 64)
 

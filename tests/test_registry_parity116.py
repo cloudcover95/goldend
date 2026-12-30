@@ -6,7 +6,7 @@ class TestRegistryParity116(unittest.TestCase):
     def test_status(self):
         s=registry_parity116_status()
         self.assertEqual(s["ecosystem_modules"],80)
-        self.assertEqual(len(MODULE_MAP), 142)
+        self.assertEqual(len(MODULE_MAP), 143)
         self.assertEqual(s["registry"]["sea"],27)
         self.assertFalse(s["flags"]["fetch"]); self.assertFalse(s["watts_measured"])
     def test_measured(self):

@@ -32,9 +32,9 @@ class TestTda119(unittest.TestCase):
         self.assertFalse(s["gate_retune_adopted"])
         self.assertEqual(STRATA_CAP19["goldend28"]["ham_median"], 54)
         self.assertIn("tda119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 142)
+        self.assertEqual(len(MODULE_MAP), 143)
         a = audit(); self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 142)
+        self.assertEqual(a["modules_mapped"], 143)
         self.assertEqual(len(inference()["close"]), 16)
 
 if __name__ == "__main__":
