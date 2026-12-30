@@ -5,7 +5,7 @@ from goldend.modernize118 import *
 class TestModernize118(unittest.TestCase):
     def test_status96(self):
         s=modernize118_status();self.assertEqual(s["ecosystem_modules"],96)
-        self.assertEqual(len(MODULE_MAP), 143)
+        self.assertEqual(len(MODULE_MAP), 144)
         self.assertFalse(s["registry"]["frameforge_arena_touched"])
     def test_drive_conservation(self):
         scan=[10+5*math.sin(i/3) for i in range(64)]

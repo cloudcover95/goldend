@@ -31,10 +31,10 @@ class TestRegistryParity119(unittest.TestCase):
                                          "goldend": 28})
         self.assertFalse(s["watts_measured"])
         self.assertIn("registry_parity119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 143)
+        self.assertEqual(len(MODULE_MAP), 144)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 143)
+        self.assertEqual(a["modules_mapped"], 144)
         self.assertEqual(len(inference()["close"]), 16)
 
 

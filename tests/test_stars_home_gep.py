@@ -28,10 +28,10 @@ class StarsHomeGep(unittest.TestCase):
         self.assertIn("/api/stars-home-gep/status", m["desktop_routes"])
     def test_ecosystem65(self):
         a = eco_audit(); self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 143)
+        self.assertEqual(a["modules_mapped"], 144)
     def test_inference_receipt_flags(self):
         r = inference(); self.assertTrue(r["audit_ok"])
-        self.assertEqual(r["ecosystem_modules"], 143)
+        self.assertEqual(r["ecosystem_modules"], 144)
         self.assertFalse(r["watts_measured"])
         self.assertFalse(any(v for k, v in r["flags"].items()
                              if k != "svd_removed"))

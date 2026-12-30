@@ -34,7 +34,7 @@ class TestSeaCurrent116(unittest.TestCase):
         self.assertFalse(any(v for k, v in s["flags"].items()
                              if k != "svd_removed"))
         self.assertIn("sea_current116", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 143)
+        self.assertEqual(len(MODULE_MAP), 144)
         self.assertEqual(len(inference()["close"]), 16)
         self.assertEqual(len(s["close_256"]), 64)
 

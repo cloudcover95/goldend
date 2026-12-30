@@ -189,10 +189,10 @@ class TestRegistration(unittest.TestCase):
     def test_registered_in_ecosystem(self):
         self.assertIn("sha_tag126", MODULE_MAP)
         self.assertEqual(MODULE_MAP["sha_tag126"][:2], ("JuniorOS", "os"))
-        self.assertEqual(len(MODULE_MAP), 143)
+        self.assertEqual(len(MODULE_MAP), 144)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 143)
+        self.assertEqual(a["modules_mapped"], 144)
 
 
 if __name__ == "__main__":
