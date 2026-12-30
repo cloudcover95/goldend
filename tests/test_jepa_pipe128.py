@@ -23,8 +23,8 @@ class TestJepaPipe128(unittest.TestCase):
         self.assertIn("jepa_pipe128", MODULE_MAP)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 149)
-        self.assertEqual(len(MODULE_MAP), 149)
+        self.assertEqual(a["modules_mapped"], 150)
+        self.assertEqual(len(MODULE_MAP), 150)
 
     def test_lambda_config_identity(self):
         cfg = lambda_config()
@@ -185,7 +185,7 @@ class TestJepaPipe128(unittest.TestCase):
     def test_inference_surface(self):
         out = inference()
         self.assertTrue(out["verified"])
-        self.assertEqual(out["ecosystem_modules"], 149)
+        self.assertEqual(out["ecosystem_modules"], 150)
 
 
 if __name__ == "__main__":

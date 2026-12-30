@@ -81,7 +81,7 @@ def verdict():
 
 def registry_parity127_status():
     return {"protocol": PROTOCOL, "rate": RATE, "bind": BIND,
-            "flags": dict(FLAGS), "ecosystem_modules": 149,
+            "flags": dict(FLAGS), "ecosystem_modules": 150,
             "stage": 127, "pack": "stage_unpackaged_pack121_pending",
             "domain": "registry28/22 parity live headfd063094 blobs "
                       "unchanged core exact catalog28v25 image26v23 "

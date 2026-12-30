@@ -38,7 +38,7 @@ class TestGepPipeline(unittest.TestCase):
         self.assertEqual(s["fieldcore"]["status"]["cap"], 64)
     def test_ecosystem65(self):
         a = audit(); self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 149)
+        self.assertEqual(a["modules_mapped"], 150)
     def test_bad_channel_rejected(self):
         with self.assertRaises(ValueError):
             channel_pipeline("nope", "text", "x")

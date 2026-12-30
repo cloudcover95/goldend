@@ -59,10 +59,32 @@ def empty_manifest() -> dict:
             "entries": [], "state": "absent"}
 
 
+def _path_violation(path) -> str | None:
+    """Confinement shape for a manifest entry path (stage128).
+
+    Entry paths are relative names under the mount root only:
+    absolute paths, drive letters, parent traversal, backslash
+    separators and NUL are refused before any file is touched,
+    so a manifest can never turn verify_mount into a presence /
+    hash oracle for files outside the root."""
+    p = str(path)
+    if not p or "\x00" in p:
+        return "empty_or_nul_path"
+    if "\\" in p:
+        return "backslash_separator"
+    if p.startswith("/") or (len(p) > 1 and p[1] == ":"
+                              and p[0].isalpha()):
+        return "absolute_path"
+    if ".." in p.split("/"):
+        return "parent_traversal"
+    return None
+
+
 def declare_manifest(entries: list) -> dict:
     """entries: [{kind, path, sha256, bytes}]. sha256 must
     be full 64-hex when given; entries without a hash keep
-    the overlay in declared state (never mountable)."""
+    the overlay in declared state (never mountable). Entry
+    paths must be confined relative names (stage128)."""
     seen = set()
     for e in entries:
         if e["kind"] not in ENTRY_KINDS:
@@ -71,6 +93,10 @@ def declare_manifest(entries: list) -> dict:
             raise ValueError("duplicate entry kind %r"
                              % e["kind"])
         seen.add(e["kind"])
+        violation = _path_violation(e.get("path", ""))
+        if violation:
+            raise ValueError("entry path not confined: %s %r"
+                             % (violation, e.get("path")))
         h = e.get("sha256")
         if h is not None and (len(h) != 64 or
                               any(c not in "0123456789abcdef"
@@ -90,22 +116,44 @@ def verify_mount(manifest: dict, root) -> dict:
     root. Pure verification: reads files, changes
     nothing, pulls nothing."""
     root = Path(root)
+    root_resolved = root.resolve()
     checks = []
     ok = bool(manifest["entries"]) and manifest["mountable"]
     for e in manifest["entries"]:
-        p = root / e["path"]
+        # Defense in depth (stage128): a manifest dict built
+        # without declare_manifest gets the same confinement,
+        # and the resolved candidate must stay under the
+        # resolved root, so a symlink planted inside the root
+        # cannot escape it either. Nothing outside is read.
+        violation = _path_violation(e.get("path", ""))
+        p = root / str(e.get("path", ""))
+        if violation is None:
+            try:
+                p.resolve().relative_to(root_resolved)
+            except ValueError:
+                violation = "symlink_escape"
+        if violation is not None:
+            checks.append({"kind": e["kind"], "path": e["path"],
+                           "present": False, "sha_ok": False,
+                           "confined": False,
+                           "violation": violation})
+            ok = False
+            continue
         if not p.is_file():
             checks.append({"kind": e["kind"], "path": e["path"],
-                           "present": False, "sha_ok": False})
+                           "present": False, "sha_ok": False,
+                           "confined": True})
             ok = False
             continue
         digest = hashlib.sha256(p.read_bytes()).hexdigest()
         sha_ok = digest == e["sha256"]
         checks.append({"kind": e["kind"], "path": e["path"],
-                       "present": True, "sha_ok": sha_ok})
+                       "present": True, "sha_ok": sha_ok,
+                       "confined": True})
         ok = ok and sha_ok
     state = ("mounted" if ok else
-             "rejected" if any(c["present"] for c in checks)
+             "rejected" if any(c["present"] or not c["confined"]
+                               for c in checks)
              else "declared")
     return {"overlay": "JuniorLLM", "state": state,
             "checks": checks, "verified": ok}

@@ -194,11 +194,11 @@ class TestRopeTernaryEmbed128(unittest.TestCase):
         self.assertEqual(s["stage"], 128)
         self.assertFalse(s["flags"]["train"])
         self.assertFalse(s["watts_measured"])
-        self.assertEqual(len(MODULE_MAP), 149)
+        self.assertEqual(len(MODULE_MAP), 150)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 149)
-        self.assertEqual(a["modules_on_disk"], 149)
+        self.assertEqual(a["modules_mapped"], 150)
+        self.assertEqual(a["modules_on_disk"], 150)
 
 
 if __name__ == "__main__":

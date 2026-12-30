@@ -23,7 +23,7 @@ from their own custody. ml_kem stays False (KEM != signature; ML-DSA-65
 is a separate gated decision, not enabled by this module).
 """
 from __future__ import annotations
-import hashlib, hmac, math
+import hashlib, hmac, math, stat
 from .core import PROTOCOL, RATE, BIND, FLAGS, canonical_close_256
 
 PROFILES = {
@@ -151,7 +151,7 @@ def archive_member_violations(members):
     is an iterable of names or dicts {name, kind, mode, linkname}.
     Returns every violation found (category:name); ok only if none.
     """
-    violations, seen, checked = [], set(), 0
+    violations, seen, seen_folded, checked = [], set(), {}, 0
     for m in members:
         if isinstance(m, str):
             m = {"name": m}
@@ -163,7 +163,12 @@ def archive_member_violations(members):
             violations.append(f"empty_or_nul_name:{name!r}"); continue
         if name in seen:
             violations.append(f"duplicate_name:{name}")
-        seen.add(name)
+        elif name.casefold() in seen_folded:
+            # Stage128: APFS/NTFS extraction would collide
+            # A.py with a.py; exact-duplicate check alone
+            # misses the overwrite on the receiving side.
+            violations.append(f"casefold_duplicate_name:{name}")
+        seen.add(name); seen_folded.setdefault(name.casefold(), name)
         if name.startswith(("/", "\\")) or (len(name) > 1
                                             and name[1] == ":"
                                             and name[0].isalpha()):
@@ -178,6 +183,14 @@ def archive_member_violations(members):
         if kind in _SPECIAL_KINDS:
             violations.append(f"special_file:{name}")
         if isinstance(mode, int):
+            # Stage128: zip external_attr carries the unix
+            # file type in mode; a symlink (0o120755) or fifo
+            # (0o010644) with kind omitted passed clean before.
+            if stat.S_ISLNK(mode):
+                violations.append(f"link_member_mode:{name}")
+            elif stat.S_ISCHR(mode) or stat.S_ISBLK(mode) \
+                    or stat.S_ISFIFO(mode) or stat.S_ISSOCK(mode):
+                violations.append(f"special_file_mode:{name}")
             if mode & 0o6000:
                 violations.append(f"setuid_setgid_mode:{name}")
             if mode & 0o002:
@@ -185,7 +198,8 @@ def archive_member_violations(members):
     return {"ok": not violations, "checked": checked,
             "violations": violations,
             "rule": "fleet_bundle archives: relative names only, no "
-                    "traversal/links/special files/setuid/world-writable"}
+                    "traversal/links (kind or mode type)/special files/"
+                    "setuid/world-writable/casefold duplicates"}
 
 
 def security_status():

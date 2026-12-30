@@ -8,7 +8,7 @@ class TestRainMesh117(unittest.TestCase):
     def test_status_ecosystem90(self):
         s = rain_mesh117_status()
         self.assertEqual(s["ecosystem_modules"], 96)
-        self.assertEqual(len(MODULE_MAP), 149)
+        self.assertEqual(len(MODULE_MAP), 150)
         self.assertFalse(s["flags"]["ue5_launch"]); self.assertFalse(s["watts_measured"])
         v = verdict(); self.assertFalse(v.pop("silent_default_change"))
         self.assertTrue(all(v.values()))

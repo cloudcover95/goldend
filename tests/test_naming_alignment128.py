@@ -8,7 +8,7 @@ from goldend.ecosystem import MODULE_MAP
 class TestNamingAlignment128(unittest.TestCase):
     def test_registered_ecosystem149(self):
         self.assertIn("naming_alignment128", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 149)
+        self.assertEqual(len(MODULE_MAP), 150)
 
     def test_chronos_canonical_land(self):
         r = na.resolve_name("Chronos")
