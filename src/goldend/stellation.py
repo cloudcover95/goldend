@@ -121,3 +121,189 @@ def comparative_matrix(prev="genesis"):
   "svd":"none — trit compute only","stellations":len(STELLATIONS),"top3_triad":list(TOP3_TRIAD),
   "identities":identities,"matrix":matrix,
   "close":canonical_close(prev if len(prev)>=7 else "0"*16,matrix["web3node"]["top3_consensus"]["i2s_hex"],note)}
+
+# --- stellations as inference filters (pack80) ---
+# All-math reading: each stellation is a linear filter over the
+# dim32 wave -- stride permutation, phi-decay depth taps, chiral
+# left/right/center combine, sign, cut threshold -- then
+# junior_absmean (Winsor-P95) trit quantization. Filtering
+# optimization = choose/combine views under the standing integer
+# objective key=11*dot-9*ham (pure distance D, 2key=11eq-D):
+#   single view / TOP3 fold / all10 fold / best-of-10 by key,
+#   energy-bound prune key<=29min(ea,eb)-9(ea+eb) exact,
+#   horizon gate abstention, BITCOS/base243 layout by zero frac.
+# Data value measured in bench/stellation_filter_bench.py, not
+# asserted. Trit/integer only, no SVD, flags false.
+from .trit_filter import route_key_planes, key_upper_bound, layout_stream
+from .core import gaia_receipt
+
+def _check_wave(wave):
+    w=[float(v) for v in wave]
+    if len(w)!=N_DIM or any(not math.isfinite(v) for v in w):
+        raise ValueError(f"wave must be {N_DIM} finite floats, rejected not repaired")
+    return w
+
+def planes_from_trits(trits):
+    """Trits -> (pos_int, neg_int, energy), bit i = coord i.
+    Disjoint planes, route_key_planes precondition holds."""
+    pos=neg=0
+    for i,t in enumerate(trits):
+        if t not in (-1,0,1): raise ValueError("non-trit rejected, not repaired")
+        if t==1: pos|=1<<i
+        elif t==-1: neg|=1<<i
+    return pos,neg,pos.bit_count()+neg.bit_count()
+
+def stellation_views(wave):
+    """All 10 stellation filter views of one dim32 wave.
+    Returns {slug: {trits, energy, zero_frac, chiral_ham,
+    ham_vs_base, i2s_hex, spec...}}; base = absmean(wave)."""
+    w=_check_wave(wave); base=junior_absmean(w); out={}
+    for slug,spec in STELLATIONS.items():
+        comb,lw,rw=route_stellation(w,spec); pack=junior_absmean(comb)
+        out[slug]={**spec,"trits":pack["trits"],"energy":pack["energy"],
+            "zero_frac":round(1-pack["energy"]/N_DIM,4),
+            "i2s_hex":pack["i2s_hex"],
+            "ham_vs_base":ham_pq(pack,base),
+            "chiral_ham":ham_pq(junior_absmean(lw),junior_absmean(rw)),
+            "layout":layout_stream(pack["trits"])["format"]}
+    return out
+
+def fold_views(views,slugs):
+    """Trit-majority fold sign(sum) over named views (TOP3/all10).
+    Ties/zero-sum -> 0. Same fold as top3_majority, any subset."""
+    slugs=tuple(slugs)
+    if not slugs or any(s not in views for s in slugs):
+        raise ValueError("fold slugs must be non-empty views")
+    trits=[]
+    for i in range(N_DIM):
+        s=sum(views[slug]["trits"][i] for slug in slugs)
+        trits.append(1 if s>0 else -1 if s<0 else 0)
+    pack=junior_absmean([float(t) for t in trits])
+    return {"members":list(slugs),"trits":trits,"energy":pack["energy"],
+            "zero_frac":round(1-pack["energy"]/N_DIM,4),
+            "i2s_hex":pack["i2s_hex"]}
+
+def view_keys(trits,centroids):
+    """Exact integer keys view vs {name: centroid_trits} via
+    2-bit_count route_key_planes. Returns {name:key}."""
+    vp,vn,ve=planes_from_trits(trits); out={}
+    for name,ct in centroids.items():
+        cp,cn,ce=planes_from_trits(ct)
+        out[name]=route_key_planes(vp,vn,cp,cn,ve,ce)
+    return out
+
+def filter_route(wave,centroids,gate_key=None,prev="0"*16):
+    """Stellation filtering inference for one wave vs centroids
+    (dim32 trit centroids). Strategies scored on same key:
+    base (absmean wave), each single view, top3 fold, all10
+    fold, best_of_10 (max key over views x centroids, the
+    per-row filter-selection optimum). Bound-prune accounting:
+    over view x centroid pairs ordered by energy bound desc,
+    prune iff bound cannot beat incumbent best key -- exact,
+    best key identical to brute force. gate_key: horizon
+    abstention, signal=0 when best key < gate."""
+    w=_check_wave(wave)
+    cents={n:list(t) for n,t in centroids.items()}
+    if not cents or any(len(t)!=N_DIM for t in cents.values()):
+        raise ValueError(f"centroids must be non-empty dim{N_DIM} trits")
+    views=stellation_views(w)
+    cand={"base":junior_absmean(w)["trits"]}
+    cand.update({s:v["trits"] for s,v in views.items()})
+    cand["top3_fold"]=fold_views(views,TOP3_TRIAD)["trits"]
+    cand["all10_fold"]=fold_views(views,tuple(STELLATIONS))["trits"]
+    strat={}
+    for name,trits in cand.items():
+        ks=view_keys(trits,cents); best=max(ks,key=ks.get)
+        strat[name]={"route":best,"key":ks[best],"keys":ks,
+                     "energy":sum(t!=0 for t in trits)}
+    # best-of-10 + exact bound prune over view x centroid pairs
+    pairs=[]
+    for slug,v in views.items():
+        vp,vn,ve=planes_from_trits(v["trits"])
+        for cname,ct in cents.items():
+            cp,cn,ce=planes_from_trits(ct)
+            pairs.append((key_upper_bound(ve,ce),slug,cname,vp,vn,ve,cp,cn,ce))
+    pairs.sort(key=lambda p:-p[0])
+    best=None; evaluated=pruned=0
+    for bound,slug,cname,vp,vn,ve,cp,cn,ce in pairs:
+        if best is not None and bound<=best["key"]:
+            pruned+=1; continue
+        evaluated+=1
+        k=route_key_planes(vp,vn,cp,cn,ve,ce)
+        if best is None or k>best["key"]:
+            best={"view":slug,"route":cname,"key":k}
+    brute=max(strat[s]["key"] for s in STELLATIONS)
+    assert best["key"]==brute, "bound prune must be exact"
+    signal=0 if (gate_key is not None and best["key"]<gate_key) else 1
+    note=(f"stellation filter best={best['view']} route={best['route']} "
+          f"key={best['key']} gate={gate_key} signal={signal}")
+    return {"protocol":PROTOCOL,"rate":RATE,"bind":BIND,
+        "flags":{k:FLAGS[k] for k in ("mint","socket","fetch","model_pull","ue5_launch","ml_kem")},
+        "svd":"none — trit compute only","dim":N_DIM,
+        "views":{s:{k:v for k,v in view.items() if k!="trits"}
+                 for s,view in views.items()},
+        "strategies":strat,"best_of_10":best,
+        "prune":{"pairs":len(pairs),"evaluated":evaluated,"pruned":pruned,
+                 "prune_rate":round(pruned/max(1,len(pairs)),4),
+                 "exact_vs_brute":True},
+        "gate_key":gate_key,"signal":signal,
+        "receipt":gaia_receipt(note,prev,views[best["view"]]["i2s_hex"])}
+
+def inference_filter(prev="0"*16):
+    """Smoke: web3node signal wave vs domain-seed centroids dim32
+    (seed embed dim64 truncated to first32, labelled)."""
+    cents={}
+    for dom,seed in DOMAIN_SEEDS.items():
+        wave=linear_golden_wave([float(len(seed)%7+i%5-2) for i in range(N_DIM)])
+        cents[dom]=junior_absmean(wave)["trits"]
+    r=filter_route(linear_golden_wave(signal_wave("web3node")),cents,
+                   gate_key=-160,prev=prev)
+    return {"best_of_10":r["best_of_10"],"prune":r["prune"],
+            "signal":r["signal"],"close":r["receipt"]["close"],
+            "label":"smoke centroids synthetic, bench carries data"}
+
+# --- dim64-native view-space (pack83, filter rule slices 1-3) ---
+# route_stellation is dim-agnostic; dim32 views pair-averaged the
+# dim64 corpus wave (bottleneck 0.3685 vs dim64 bar 0.5007).
+# Filter rule: fixed symmetric transform both sides (view-space
+# centroids), soft meteor weights, horizon abstention; never
+# per-row select/fold by the scoring key. Bench:
+# bench/stellation_dim64_bench.py. Trit only, no SVD.
+def stellation_view_dim(wave, slug):
+    """One fixed stellation view of a dim32 or dim64 wave.
+    Rejected-not-repaired on bad dim/non-finite/unknown slug."""
+    if slug not in STELLATIONS:
+        raise ValueError(f"unknown stellation {slug!r}, rejected")
+    w=[float(v) for v in wave]
+    if len(w) not in (N_DIM,CAP_DIM) or any(not math.isfinite(v) for v in w):
+        raise ValueError(f"wave must be {N_DIM} or {CAP_DIM} finite floats, rejected not repaired")
+    comb,lw,rw=route_stellation(w,STELLATIONS[slug])
+    pack=junior_absmean(comb)
+    return {"slug":slug,"dim":len(w),"trits":pack["trits"],
+            "energy":pack["energy"],
+            "zero_frac":round(1-pack["energy"]/len(w),4),
+            "i2s_hex":pack["i2s_hex"],
+            "layout":layout_stream(pack["trits"])["format"]}
+
+def viewspace_centroids(rows_by_name, slug, weights_by_name=None):
+    """Centroids in stellation view space: transform BOTH sides.
+    rows_by_name {name:[wave,...]}; optional soft weights
+    {name:[w,...]} (e.g. meteor weight) scale each row's vote,
+    no per-row selection. Returns {name: centroid_trits}."""
+    cents={}
+    for name,rows in rows_by_name.items():
+        if not rows: raise ValueError(f"empty rows for {name!r}")
+        ws=(weights_by_name or {}).get(name)
+        if ws is not None and len(ws)!=len(rows):
+            raise ValueError("weights must match rows, rejected")
+        dim=None; sums=None
+        for k,row in enumerate(rows):
+            v=stellation_view_dim(row,slug)
+            if dim is None: dim=v["dim"]; sums=[0.0]*dim
+            elif v["dim"]!=dim: raise ValueError("mixed dims rejected")
+            wgt=1.0 if ws is None else float(ws[k])
+            if not math.isfinite(wgt) or wgt<0:
+                raise ValueError("weights must be finite >=0, rejected")
+            for j,t in enumerate(v["trits"]): sums[j]+=wgt*t
+        cents[name]=[(1 if x>0 else -1 if x<0 else 0) for x in sums]
+    return cents

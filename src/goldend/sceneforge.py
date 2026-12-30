@@ -39,10 +39,7 @@ from pathlib import Path
 from .core import PROTOCOL, RATE, BIND, FLAGS, junior_absmean, pack_i2s_hex, gaia_receipt
 from .drive import BRANCHES, DriveConfig, winsor_p95_i2s, structural_score, collision_horizon
 from .frameforge import quantize_generator_output
-try:
-    from .stonefield import CELLS as STONEFIELD_CELLS
-except ImportError:
-    STONEFIELD_CELLS = 96
+from .stonefield import CELLS as STONEFIELD_CELLS
 
 GRID_W, GRID_H = 12, 8                     # StoneField 96 = 12x8
 assert GRID_W * GRID_H == STONEFIELD_CELLS
