@@ -34,7 +34,7 @@ class TestLandTerrain116(unittest.TestCase):
         self.assertTrue(s["flags"]["svd_removed"])
         self.assertFalse(any(v for k, v in s["flags"].items() if k != "svd_removed"))
         self.assertIn("land_terrain116", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 138)
+        self.assertEqual(len(MODULE_MAP), 139)
         self.assertEqual(len(inference()["close"]), 16)
         self.assertEqual(len(s["close_256"]), 64)
 

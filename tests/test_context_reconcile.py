@@ -43,15 +43,15 @@ class TestContextReconcile(unittest.TestCase):
     def test_ecosystem_aligned_65(self):
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 138)
+        self.assertEqual(a["modules_mapped"], 139)
     def test_context57plus_canonical(self):
-        self.assertEqual(CANONICAL["ecosystem_modules"], 138)
+        self.assertEqual(CANONICAL["ecosystem_modules"], 139)
         self.assertEqual(CANONICAL["scheduler_lanes"], 22)
         self.assertEqual(CANONICAL["latest_confirmed_pack"], 116)
         hits = stale_claims("ecosystem57 goldend266")
         self.assertEqual(len(hits), 2)
         d = tomllib.loads(arch_state_toml())
-        self.assertEqual(d["context57plus"]["ecosystem_modules"], 138)
+        self.assertEqual(d["context57plus"]["ecosystem_modules"], 139)
         self.assertEqual(d["chain"]["pack"], 115)
     def test_inference_surface(self):
         i = inference()

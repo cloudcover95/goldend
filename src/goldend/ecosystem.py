@@ -149,6 +149,7 @@ MODULE_MAP = {
  "sea_onset124": ("JuniorOS", "os", "stage124 sea onset refinement 288 runs onset6.65-6.70 capture72x4/64/59 monotone window center252.5 halfwidth160 drag-guard-extended one-step24 mixed600 terminal3600 dev0.0 koirig0.0"),
  "sea_mag119": ("JuniorOS", "os", "stage119 sea magnitude boundary 432 runs capture72/72/72/59/46/36/27/16/8 monotone onset6.5-6.75 window center250-252.5 halfwidth147.5-20 corridor245-260 koirig0.0"),
  "registry_parity119": ("JuniorOS", "os", "stage119 registry28/22 parity live head9dcb3c03 blobs unchanged since116 core exact catalog28v25+triad image lean6 full/suite26v23 JuniorGOOS vm bundle drift15 rebuilt converged453"),
+ "registry_parity125": ("JuniorOS", "os", "stage125 registry28/22 parity live head23d6d8e7 blobs changed4 pin/lean/full/suite catalog unchanged core exact catalog28v25 image lean6 full/suite26v23 vm bundle converged453 drift0 image selftest PASS manifests held"),
  "daily_audit119": ("JuniorMCE", "os", "stage119 daily audit slices10 complete9 drive_deploy audit-only mathforge close seal-nested pack118 guard v4 landed head e8da99c"),
  "scorer_mask119": ("JuniorMCE", "os", "stage119 scorer mask cumulative peaks frozen 116-118 mask111111 hottest kernel -100 delta-size saturation curve delta118-stage119 extras gate320 held pack118 guard v4 landed"),
  "pyto_network119": ("JuniorMCE", "vault", "stage119 Pyto Drive local-network alias nwnode domain-Network v01 gemini node ADF ARIMA aligned deep_search117 omni_legacy117 fetch false"),

@@ -127,7 +127,7 @@ class T(unittest.TestCase):
         self.assertIn("scaling_roofline114", MODULE_MAP)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 138)  # stage115 mathforge_scale115
-        self.assertEqual(a["modules_on_disk"], 138)
+        self.assertEqual(a["modules_mapped"], 139)  # stage115 mathforge_scale115
+        self.assertEqual(a["modules_on_disk"], 139)
 
 if __name__ == "__main__": unittest.main()

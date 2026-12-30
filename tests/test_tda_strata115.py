@@ -42,10 +42,10 @@ class TestTdaStrata115(unittest.TestCase):
         self.assertEqual(STRATA_MATCHED19["goldend28"]["ham_median"], 52)
         self.assertEqual(len(PIN_OK_SHARE_RAW), len(PIN_OK_SHARE_DEDUPED))
         self.assertIn("tda_strata115", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 138)
+        self.assertEqual(len(MODULE_MAP), 139)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 138)
+        self.assertEqual(a["modules_mapped"], 139)
         self.assertEqual(len(inference()["close"]), 16)
 
 if __name__ == "__main__":

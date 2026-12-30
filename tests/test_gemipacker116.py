@@ -6,7 +6,7 @@ class TestGemipacker116(unittest.TestCase):
     def test_status(self):
         s=gemipacker116_status()
         self.assertEqual(s["ecosystem_modules"],78)
-        self.assertEqual(len(MODULE_MAP), 138)
+        self.assertEqual(len(MODULE_MAP), 139)
         self.assertEqual(s["registry"]["goldend"],28)
         self.assertFalse(s["flags"]["socket"]); self.assertFalse(s["watts_measured"])
     def test_measured(self):

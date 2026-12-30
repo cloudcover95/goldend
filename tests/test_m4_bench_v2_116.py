@@ -5,7 +5,7 @@ from goldend.m4_bench_v2_116 import m4_bench_v2_116_status, verdict, MEASURED
 class TestM4BenchV2(unittest.TestCase):
     def test_status(self):
         s=m4_bench_v2_116_status()
-        self.assertEqual(s["ecosystem_modules"],83); self.assertEqual(len(MODULE_MAP), 138)
+        self.assertEqual(s["ecosystem_modules"],83); self.assertEqual(len(MODULE_MAP), 139)
         self.assertEqual(s["registry"]["sea"],27); self.assertFalse(s["watts_measured"])
     def test_measured(self):
         self.assertTrue(all(x>0.9 for x in MEASURED["dict_share"]))
