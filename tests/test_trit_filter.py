@@ -1,8 +1,10 @@
 import hashlib, random, sys, unittest
 sys.path.insert(0, "goldend/..")
 from goldend.trit_filter import (dot_ham_fast, planes_to_ints, route_key,
+    route_key_planes,
     key_upper_bound, filter_route, layout_stream, inference,
-    build_centroid_index, filter_route_indexed, skew_bench)
+    build_centroid_index, filter_route_indexed, skew_bench,
+    pure_distance, matrix_distance_scan, DIST_C)
 
 def brute_dot_ham(ap, an, bp, bn):
     dot = ham = 0
@@ -31,6 +33,24 @@ class TestTritFilter(unittest.TestCase):
             self.assertEqual(fast, brute_dot_ham(a[0], a[1], b[0], b[1]))
             self.assertLessEqual(route_key(*fast),
                                  key_upper_bound(a[2], b[2]))
+    def test_route_key_planes_identity(self):
+        # 29a-11d-9(ea+eb) == 11*dot-9*ham, incl. edge densities
+        rng = random.Random(99)
+        for density in (0.0, 0.05, 0.33, 0.67, 1.0):
+            for _ in range(400):
+                a = rand_planes(rng, density=density)
+                b = rand_planes(rng, density=rng.random())
+                ap, an = planes_to_ints(a[0], a[1])
+                bp, bn = planes_to_ints(b[0], b[1])
+                self.assertEqual(ap & an, 0); self.assertEqual(bp & bn, 0)
+                self.assertEqual(
+                    route_key_planes(ap, an, bp, bn, a[2], b[2]),
+                    route_key(*dot_ham_fast(ap, an, bp, bn)))
+        # self-key closed form: a=ea=d? d=0 -> 29e-18e=11e
+        a = rand_planes(rng, density=0.6)
+        ap, an = planes_to_ints(a[0], a[1])
+        self.assertEqual(route_key_planes(ap, an, ap, an, a[2], a[2]),
+                         11 * a[2])
     def test_filter_exact_vs_brute(self):
         rng = random.Random(11)
         cents = {f"d{i}": rand_planes(rng, density=0.2 + 0.15 * i)
@@ -85,6 +105,27 @@ class TestTritFilter(unittest.TestCase):
         self.assertGreater(cell["indexed"]["prune_rate"], 0.25)
         self.assertEqual([c for c in r["cells"] if c["skew"] == 0.0][0]
                          ["indexed"]["prune_rate"], 0.0)
+    def test_pure_distance_matrix_scan(self):
+        rng = random.Random(77)
+        for dim in (7, 64, 256):  # web3node 7-in, registry, inference row
+            for _ in range(60):
+                q = [rng.choice((-1, 0, 1)) for _ in range(dim)]
+                rows = [(str(i), [rng.choice((-1, 0, 1))
+                        for _ in range(dim)]) for i in range(40)]
+                brute_key = max(pure_distance(q, r)["key"] for _, r in rows)
+                for order in ("ltr", "rtl", "query_first"):
+                    _n, key, st = matrix_distance_scan(q, rows, order)
+                    self.assertEqual(key, brute_key)
+                    self.assertLessEqual(st["coords_visited"],
+                                         st["coords_total"])
+                # gate prune never drops a row reaching the gate
+                _n, key, _st = matrix_distance_scan(
+                    q, rows, "query_first", gate_key=brute_key)
+                self.assertEqual(key, brute_key)
+        # contribution table spot values + non-trit rejected
+        self.assertEqual(DIST_C[2][0], 69); self.assertEqual(DIST_C[1][2], 18)
+        with self.assertRaises(ValueError):
+            pure_distance([2], [1])
     def test_inference_close(self):
         r = inference()
         self.assertEqual(r["sparse"]["format"], "bitcos")

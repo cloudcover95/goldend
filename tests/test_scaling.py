@@ -9,10 +9,7 @@ from goldend.web3node import scaling_rail
 
 class T(unittest.TestCase):
     def test_4b_parity_brain_4b(self):
-        try:
-            from ports.brain.brain_4b import architecture_budget
-        except ImportError:
-            self.skipTest("Sibling JuniorHome ports.brain.brain_4b not on PYTHONPATH")
+        from ports.brain.brain_4b import architecture_budget
         a, b = architecture_budget(), budget("4B")
         self.assertEqual(a["total_params"], b["total_params"])  # 3322088448
         self.assertAlmostEqual(a["total_model_gb"], b["model_tq2_gib"], places=3)
