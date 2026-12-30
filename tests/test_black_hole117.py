@@ -12,7 +12,7 @@ class TestBlackHole117(unittest.TestCase):
     def test_status_ecosystem91(self):
         s = black_hole117_status()
         self.assertEqual(s["ecosystem_modules"], 96)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         self.assertFalse(s["flags"]["ue5_launch"])
         v = verdict(); self.assertFalse(v.pop("silent_default_change"))
         self.assertFalse(v.pop("directive_wiring")); self.assertTrue(all(v.values()))

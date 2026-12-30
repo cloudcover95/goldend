@@ -7,7 +7,7 @@ from goldend.scheduler_design import LANES
 class T(unittest.TestCase):
     def test_ecosystem85(self):
         self.assertEqual(status()["ecosystem_modules"], 96)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         self.assertEqual(status()["lanes"], 22)
     def test_all_lanes_dag(self):
         for lane in LANES:

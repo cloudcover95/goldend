@@ -104,13 +104,13 @@ class TestParityWeight126(unittest.TestCase):
         self.assertEqual(s["registry"], {"slots": 28, "pin_live": 22,
                                          "land": 26, "sea": 27,
                                          "goldend": 28})
-        self.assertEqual(s["ecosystem_modules"], 146)
+        self.assertEqual(s["ecosystem_modules"], 147)
         self.assertFalse(s["watts_measured"])
         self.assertIn("parity_weight126", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 146)
+        self.assertEqual(a["modules_mapped"], 147)
         self.assertEqual(len(inference()["close"]), 16)
 
 

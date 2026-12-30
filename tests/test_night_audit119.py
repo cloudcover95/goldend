@@ -6,7 +6,7 @@ class TestNightAudit119(unittest.TestCase):
     def test_status(self):
         s = night_audit119_status()
         self.assertEqual(s["ecosystem_modules"], 133)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         self.assertEqual(s["registry"]["goldend"], 28)
         self.assertFalse(any(s["flags"][k] for k in
                              ("mint", "socket", "fetch", "model_pull",

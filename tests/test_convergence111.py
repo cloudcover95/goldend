@@ -31,6 +31,6 @@ class T(unittest.TestCase):
   # may be quant/thermal dependent on wall clock: either elicitation or task handle
   self.assertTrue(elic["result"].get("type")=="InputRequiredResult" or "task_handle" in elic["result"])
  def test_ecosystem65(self):
-  a=eco(); self.assertTrue(a["aligned"],a); self.assertEqual(a["modules_mapped"], 146)
+  a=eco(); self.assertTrue(a["aligned"],a); self.assertEqual(a["modules_mapped"], 147)
   self.assertTrue(inference()["audit_ok"])
 if __name__=="__main__": unittest.main()

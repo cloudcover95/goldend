@@ -39,9 +39,9 @@ class TestLandPhase119(unittest.TestCase):
         self.assertFalse(s["physics_changed"])
         self.assertFalse(s["silent_default_change"])
         self.assertIn("land_phase119", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         a = audit(); self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 146)
+        self.assertEqual(a["modules_mapped"], 147)
         self.assertEqual(len(inference()["close"]), 16)
 
 

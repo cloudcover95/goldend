@@ -33,7 +33,7 @@ class TestMathforgeScale115(unittest.TestCase):
         self.assertTrue(s["full_ce"]); self.assertTrue(s["copy_gate"])
         self.assertFalse(s["masked_ce"]); self.assertFalse(s["watts_measured"])
         self.assertIn("mathforge_scale115", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         self.assertEqual(len(inference()["close"]), 16)
         self.assertEqual(len(s["close_256"]), 64)
 

@@ -26,7 +26,7 @@ class TestTritKernel119(unittest.TestCase):
         self.assertEqual(r["inside_count"], 1)
         self.assertEqual(s["gate_key"], GATE_KEY)
         self.assertFalse(s["flags"]["mint"]); self.assertFalse(s["watts_measured"])
-        self.assertEqual(len(MODULE_MAP), 146)
+        self.assertEqual(len(MODULE_MAP), 147)
         self.assertTrue(audit()["aligned"])
 
 
