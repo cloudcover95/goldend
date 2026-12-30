@@ -52,7 +52,7 @@ class TestJuniorctl120(unittest.TestCase):
                              if k != "svd_removed"))
         self.assertTrue(s["flags"]["svd_removed"])
         self.assertFalse(s["watts_measured"])
-        self.assertEqual(len(MODULE_MAP), 123)
+        self.assertEqual(len(MODULE_MAP), 138)
 
 
 if __name__ == "__main__":

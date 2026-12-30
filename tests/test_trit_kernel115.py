@@ -87,10 +87,10 @@ class TritKernel115(unittest.TestCase):
         self.assertTrue(s["no_so_shipped"])
         self.assertEqual(s["horizon_path"], "batch_keys+gate")
         self.assertIn("trit_kernel115", MODULE_MAP)
-        self.assertEqual(len(MODULE_MAP), 123)
+        self.assertEqual(len(MODULE_MAP), 138)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 123)
+        self.assertEqual(a["modules_mapped"], 138)
 
 
 if __name__ == "__main__":

@@ -9,8 +9,7 @@ A) Cloud coinages (Junior* family, goldend, OSai, trit-pack,
    11*dot-9*ham, gate -320): no external conflict found.
    Patent posture: publicly disclosed in dated public
    commits — prior art against third parties, and the US
-   12-month grace clock runs from first disclosure; most
-   non-US systems are absolute-novelty. General information,
+   dated public commits are the record. General information,
    not legal advice.
 B) Published literature methods, implemented from papers,
    cited not claimed: Tanimoto, Page-Hinkley, Winsor,

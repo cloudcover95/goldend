@@ -5,8 +5,8 @@ from goldend.night_audit119 import night_audit119_status, verdict, MEASURED
 class TestNightAudit119(unittest.TestCase):
     def test_status(self):
         s = night_audit119_status()
-        self.assertEqual(s["ecosystem_modules"], 123)
-        self.assertEqual(len(MODULE_MAP), 123)
+        self.assertEqual(s["ecosystem_modules"], 133)
+        self.assertEqual(len(MODULE_MAP), 138)
         self.assertEqual(s["registry"]["goldend"], 28)
         self.assertFalse(any(s["flags"][k] for k in
                              ("mint", "socket", "fetch", "model_pull",

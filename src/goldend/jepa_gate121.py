@@ -92,7 +92,7 @@ SEED_RECORDS = [
 def jepa_gate121_status(prev="bcca06152086b418"):
     rows = [dict(r, **evaluate(r)) for r in SEED_RECORDS]
     return {"slice": "jepa_gate121", "prev_pack_close": prev,
-            "ecosystem_modules": 123,
+            "ecosystem_modules": 133,
             "bounds": BOUNDS,
             "seed_verdicts": [(r["seed_set"], r["verdict"], r["route_score"]) for r in rows],
             "nominal_count": sum(1 for r in rows if r["verdict"] == "NOMINAL"),

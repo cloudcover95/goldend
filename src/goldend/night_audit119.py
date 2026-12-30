@@ -50,7 +50,7 @@ def verdict():
 
 def night_audit119_status():
     return {"protocol": PROTOCOL, "rate": RATE, "bind": BIND,
-            "flags": dict(FLAGS), "ecosystem_modules": 123,
+            "flags": dict(FLAGS), "ecosystem_modules": 133,
             "stage": 119, "pack119": "stage_unpackaged",
             "domain": "night audit security wave loopback cors cdn "
                       "gaia secrets envelope archive pack118 guard v4",

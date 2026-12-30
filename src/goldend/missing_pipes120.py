@@ -44,19 +44,21 @@ missing pipe.
 """
 from __future__ import annotations
 
-MISSING = [
-    ("variant_pipes_file", "config/variant_pipes.toml declared in mcp.toml, file absent"),
-    ("module_status_endpoints", "0/28 per-module /api/<slug>/status live; subsystem endpoints only"),
-    ("mcp_declaration", "mcp interface declared on 3/28 modules; GEP pipes 5 undeclared"),
-    ("binding_collision_svd", "omni_svd_tda.py binds slots 2 and 5"),
-    ("binding_collision_catalogue", "ports/osai/catalogue.py binds slots 8, 18, 19, 21, 22"),
-    ("binding_collision_envelope", "kernel/ui/envelope_parity.py binds slots 26, 27, 28"),
-    ("companion_overlay", "JuniorLLM overlay declared, absent (slot=None)"),
-    ("mcp_toggles_unslotted", "six juniorosai names toggled in mcp.toml, no registry slot"),
+CLOSED = [
+    ("mcp_declaration", "CLOSED 2026-12-30 (JuniorHome 53756bec): mcp interface declared on the five GEP-piped modules (JuniorMemSys5, JuniorFetch6, JuniorOmega7, AGI_SDK15, JuniorDrive17); declaration now matches the pipe, 8/28 declared"),
+    ("binding_collision_svd", "CLOSED 2026-12-30 (53756bec): omni_svd_tda.py has one owner (slot2 BitNet-mlx, binding_role=owner); slot5 JuniorMemSys carries shared_binding + role, no double claim"),
+    ("binding_collision_catalogue", "CLOSED 2026-12-30 (53756bec): catalogue.py owner = slot8 JuniorEngrTools; slots 18/19/21/22 carry shared_binding + role (catalogue probe surface)"),
+    ("binding_collision_envelope", "CLOSED before this patch: live main registry already binds slots 26/27/28 to landsea/goldend files; the envelope_parity collision existed only in the pinned clone registry"),
+    ("mcp_toggles_unslotted", "CLOSED 2026-12-30 (53756bec): the seven names left [active_modules]; [bases] section carries the juniorosai_base120 dispositions, juniorllm = companion_overlay_declared_artifact_absent; no slots granted"),
+    ("variant_pipes_file", "CLOSED 2026-12-30: config/variant_pipes.toml created on JuniorHome main (STARS variants, hysteresis band, silent_default=false)"),
+    ("module_status_endpoints", "CLOSED 2026-12-30: 28/28 per-module status endpoints live in kernel/ui/desktop_server.py (df1d8f13)"),
+    ("companion_overlay", "SPEC CLOSED 2026-12-30: overlay121 manifest/mount/verify + UI admin panel; artifact itself still absent (slot=None) - tracked in CLOSED as spec, state absent in fullstack matrix"),
 ]
+MISSING = []
 NON_GAPS = ["JuniorCloud profile (slot24)", "JuniorSolana archive (slot25)"]
 
 def missing_pipes120_status(prev="7d3188c2d017928f"):
     return {"slice": "missing_pipes120", "prev_pack_close": prev,
-            "missing": [k for k, _ in MISSING], "non_gaps": NON_GAPS,
-            "modules": 28, "mcp_declared": 3, "module_endpoints_live": 0}
+            "missing": [k for k, _ in MISSING],
+            "closed": [k for k, _ in CLOSED], "non_gaps": NON_GAPS,
+            "modules": 28, "mcp_declared": 8, "module_endpoints_live": 28}
