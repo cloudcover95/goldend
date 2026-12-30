@@ -31,7 +31,7 @@ class SwarmEnvelopeTest(unittest.TestCase):
             self.assertTrue(by[peer]["cpu_bound"])
         self.assertEqual(by["trit_infer"]["layer_used"], "L3" if present["L3"] else "L0")
         self.assertEqual(by["shoreline_bridge"]["layer_used"], "L0")
-        self.assertEqual(by["themis_critic"]["layer_used"], "L0")
+        self.assertEqual(by["chronus_critic"]["layer_used"], "L0")
         for p in row["peers"]:
             self.assertTrue(p["parity_vs_l0"], p["peer"])
             self.assertIn("placed_layer", p)

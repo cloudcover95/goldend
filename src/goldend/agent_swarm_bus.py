@@ -86,7 +86,7 @@ class GoldendAgentEnvelope:
 class EqualSwarmRouter:
     """Equal-peer ternary consensus router (Olympus Land x Sea / 5-Subagent AGI Swarm)."""
 
-    DEFAULT_PEERS = ("packer", "router", "land_hephaestus", "sea_poseidon", "themis_critic")
+    DEFAULT_PEERS = ("packer", "router", "land_hephaestus", "sea_poseidon", "chronus_critic")
 
     def __init__(self, peers: Sequence[str] = DEFAULT_PEERS) -> None:
         if len(peers) < 3:

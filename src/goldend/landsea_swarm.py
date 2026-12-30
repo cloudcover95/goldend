@@ -18,7 +18,7 @@ LAND_SEA_PEERS = (
     "sea_poseidon",
     "shoreline_bridge",
     "trit_infer",
-    "themis_critic",
+    "chronus_critic",
 )
 
 

@@ -11,7 +11,7 @@ placed layer when that layer is usable:
   sea_poseidon     -> sea         L1 numpy (CPU) when numpy is installed
   trit_infer       -> trit_infer  L3 C11 goldend_trit via ctypes when built
   shoreline_bridge -> home        L0 stdlib
-  themis_critic    -> home        L0 stdlib
+  chronus_critic    -> home        L0 stdlib
 
 Land and Sea stay CPU-bound Python/NumPy domain engines. They are not a C
 kernel; the C11 trit kernel lives in goldend only. Every peer result is
@@ -42,7 +42,7 @@ PEER_DOMAIN: Dict[str, str] = {
     "sea_poseidon": "sea",
     "shoreline_bridge": "home",
     "trit_infer": "trit_infer",
-    "themis_critic": "home",
+    "chronus_critic": "home",
 }
 
 FLOAT_TOL = 1e-9
@@ -285,7 +285,7 @@ def run_peer(peer: str, force_l0: bool = False, repeats: int = 3) -> Dict[str, A
         ref, l0_ms = _time(shoreline_l0, repeats)
         result, used_ms = ref, l0_ms
         ok, worst = _exact_parity(result, ref)
-    else:  # themis_critic
+    else:  # chronus_critic
         ref, l0_ms = _time(critic_l0, repeats)
         result, used_ms = ref, l0_ms
         ok, worst = _exact_parity(result, ref)
@@ -348,7 +348,7 @@ def selftest(repeats: int = 3) -> Dict[str, Any]:
     checks["forced_parity"] = all(r["parity_vs_l0"] for r in forced["peers"])
     checks["forced_all_l0"] = all(r["layer_used"] == "L0" for r in forced["peers"])
     checks["bridge_and_critic_l0"] = all(
-        r["layer_used"] == "L0" for r in real["peers"] if r["peer"] in ("shoreline_bridge", "themis_critic")
+        r["layer_used"] == "L0" for r in real["peers"] if r["peer"] in ("shoreline_bridge", "chronus_critic")
     )
     checks["land_sea_not_c_kernel"] = all(
         r["c_kernel"] is False for r in real["peers"] if r["domain"] in ("land", "sea")
