@@ -6,7 +6,7 @@ class TestM4DualReceipt116(unittest.TestCase):
     def test_status(self):
         s = m4_dual_receipt116_status()
         self.assertEqual(s["ecosystem_modules"], 83)
-        self.assertEqual(len(MODULE_MAP), 139)
+        self.assertEqual(len(MODULE_MAP), 141)
         self.assertIn("m4_dual_receipt116", MODULE_MAP)
         self.assertEqual(s["registry"], {"slots": 28, "pin_live": 22,
                                          "land": 26, "sea": 27, "goldend": 28})

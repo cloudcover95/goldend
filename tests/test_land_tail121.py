@@ -42,10 +42,10 @@ class LandTail121(unittest.TestCase):
         self.assertEqual(s["ecosystem_modules"], 136)
 
     def test_ecosystem_aligned(self):
-        self.assertEqual(len(MODULE_MAP), 139)
+        self.assertEqual(len(MODULE_MAP), 141)
         a = audit()
         self.assertTrue(a["aligned"], a)
-        self.assertEqual(a["modules_mapped"], 139)
+        self.assertEqual(a["modules_mapped"], 141)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ from goldend.inference_training117 import *
 class TestInferenceTraining117(unittest.TestCase):
     def test_status96(self):
         s=inference_training117_status();self.assertEqual(s["ecosystem_modules"],96)
-        self.assertEqual(len(MODULE_MAP), 139);self.assertFalse(s["silent_default"])
+        self.assertEqual(len(MODULE_MAP), 141);self.assertFalse(s["silent_default"])
     def test_features_sign_magnitude_separate(self):
         p=[100+i*0.2+math.sin(i/4) for i in range(80)]
         fv=feature_vector(p);self.assertEqual(len(fv["trits"]),9)
