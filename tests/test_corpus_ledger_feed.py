@@ -35,3 +35,19 @@ class Custody(unittest.TestCase):
         self.assertEqual(feed.decode("24"), [0, 1, -1, 0])
 if __name__ == "__main__":
     unittest.main()
+
+
+class MemLedgerProtocol(unittest.TestCase):
+    def test_registry32_sealed(self):
+        self.assertEqual(len(feed.MEM_REGISTRY32), 32)
+        self.assertIs(feed.resolve_mem_vars()["train"], False)
+        with self.assertRaises(feed.VariableViolation):
+            feed.resolve_mem_vars({"train": True})
+    def test_flagstaff_and_chain(self):
+        self.assertEqual(feed.flagstaff_route([True] * 6), "routed")
+        self.assertEqual(feed.flagstaff_route([True] * 5 + [False]), "abstain_labelled")
+        r1 = feed.emit_mem_record(0, "0" * 16, "test", {"acc_milli": 600})
+        r2 = feed.emit_mem_record(1, r1["close"], "test", {"acc_milli": 579})
+        self.assertTrue(feed.verify_mem_chain([r1, r2])["ok"])
+        r2["metrics_milli"]["acc_milli"] = 999
+        self.assertFalse(feed.verify_mem_chain([r1, r2])["ok"])
